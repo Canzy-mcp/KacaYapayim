@@ -264,6 +264,14 @@ export type Database = {
       market_read: { Args: { p_view: string; p_id?: string; p_page?: number }; Returns: unknown };
       market_write: { Args: { p_action: string; p_payload: Record<string, string | string[] | boolean> }; Returns: string | null };
       market_archive: { Args: { p_table: string; p_cursor: string | null; p_cutoff: string }; Returns: Array<{ key: string; record: Record<string, unknown> }> };
+      market_set_trust: { Args: { p_hours: string; p_price_min: number | null; p_price_max: number | null }; Returns: undefined };
+      market_portfolio_add: { Args: { p_path: string; p_caption: string; p_tag?: string }; Returns: string };
+      market_portfolio_remove: { Args: { p_id: string }; Returns: string | null };
+      market_portfolio_mine: { Args: Record<string, never>; Returns: unknown };
+      market_portfolio_own: { Args: { p_id: string }; Returns: string | null };
+      market_portfolio_public: { Args: { p_id: string }; Returns: string | null };
+      market_set_verified: { Args: { p_provider: string; p_verified: boolean }; Returns: undefined };
+      market_admin_providers: { Args: { p_q?: string; p_page?: number }; Returns: unknown };
       get_my_archive_page:{Args:{p_table:string;p_cursor:string|null;p_cutoff:string};Returns:Array<{key:string;record:Record<string,unknown>}>};
       save_approved_extra_job:{Args:{p_entry_id:string;p_title:string;p_description:string;p_lines:Array<{name:string;category:string;quantity:number;unit_cost:number}>};Returns:string};
       set_my_logo:{Args:{p_path:string|null;p_url:string|null};Returns:string|null};

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { guides, professions } from "@/lib/marketing/content";
 import { calculators } from "@/lib/marketing/calculators";
 import { breadcrumbNode, faqNode, graph, JsonLd, organizationId, siteMetadata, siteOrigin, siteSummary, webPageNode } from "@/lib/marketing/seo";
+import { locationIndex } from "@/lib/marketing/locations-data";
+import { popularCombos } from "@/lib/marketing/locations";
 import { quotePrice, tadilatImage, tl, tradeBySlug, trades } from "@/lib/marketing/trades";
 import { Band, Callout, Checks, Display, EdCrumbs, Eyebrow, FaqList, Photo, Related, Table, body, h2, imageNode, muted, pill, pillOutline, proseLink, type RelatedItem } from "@/lib/marketing/editorial";
 
@@ -22,6 +24,7 @@ export default async function Page({ params }: Props) {
   const calc = t.calculators.map(c => calculators.find(x => x.slug === c)).filter(Boolean)[0] as (typeof calculators)[number] | undefined;
   const crumbs = [{ name: "Ana Sayfa", path: "/" }, { name: "Meslekler", path: "/meslekler" }, { name: t.name, path }];
   const quoteHref = `/usta-bul?category=${t.category}`; const jobHref = `/talepler/yeni?category=${t.category}`;
+  const places = await locationIndex(); const combos = places ? popularCombos(places, t.category, 8) : [];
   const heroSrc = `/images/marketing/${t.image}.webp`;
   // trade -> its guides -> calculator -> filtered directory, max four contextual links
   const related: RelatedItem[] = [
@@ -79,6 +82,8 @@ export default async function Page({ params }: Props) {
       <Related items={related} title="Rehber, araç ve usta listesi" />
       <p className={`mt-8 ${muted}`}>Daha fazlası için <Link href="/rehber" className={proseLink}>tüm rehberlere</Link> göz at.</p>
     </Band>
+
+    {combos.length > 0 && <Band label="cities"><h2 id="cities" className={h2}>Şehre göre {t.name.toLocaleLowerCase("tr-TR")} ustaları</h2><ul className="mt-6 flex flex-wrap gap-3">{combos.map(c => <li key={c.href}><Link href={c.href} className={pillOutline}>{c.label}</Link></li>)}</ul></Band>}
 
     <Band tone="gray" narrow label="faq-title"><FaqList items={t.faqs} /></Band>
 

@@ -1,7 +1,10 @@
 export type MarketCategory = { slug: string; name: string };
+export type MarketPhoto = { id: string; caption: string | null; tag: "before" | "after" | null };
 export type MarketProvider = {
   id: string; display_name: string; bio: string; city: string; districts: string[];
   categories: string[]; rating?: number | null; review_count?: number;
+  verified?: boolean; hours?: string | null; price_min?: number | null; price_max?: number | null;
+  response_minutes?: number | null; portfolio?: MarketPhoto[] | null;
 };
 export type MarketReview = { rating: number; body: string; created_at: string };
 export type MarketDirectory = { providers: MarketProvider[]; categories: MarketCategory[]; reviews: MarketReview[] };
@@ -53,7 +56,7 @@ export const marketOfferLabels: Record<MarketOffer["state"], string> = {
   active: "Bekliyor", withdrawn: "Geri çekildi", accepted: "Kabul edildi", rejected: "Seçilmedi",
 };
 export const marketNoticeLabels: Record<string, string> = {
-  direct: "Yeni doğrudan çağrı", offer: "Yeni veya güncellenen teklif", withdraw: "Teklif geri çekildi",
+  match: "Bölgende yeni iş talebi", direct: "Yeni doğrudan çağrı", offer: "Yeni veya güncellenen teklif", withdraw: "Teklif geri çekildi",
   award: "Teklifin kabul edildi", not_selected: "Müşteri başka bir teklif seçti", message: "Yeni mesaj",
   address: "Adres paylaşımı güncellendi", appointment: "Yeni randevu önerisi",
   confirm_appointment: "Randevu onaylandı", start: "İş başladı", finish: "Usta işin tamamlandığını bildirdi",

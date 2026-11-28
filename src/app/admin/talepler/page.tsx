@@ -2,6 +2,8 @@ import { adminChallenge } from "../access";
 import Link from "next/link";
 import type { MarketModerationAction, MarketReport } from "@kacayapayim/core/marketplace";
 import { marketPage, marketRead } from "@/lib/marketplace/service";
+import { createClient } from "@/lib/supabase/server";
+import { VerifyForm } from "@/components/marketplace/trust-forms";
 import { MarketForm } from "@/components/marketplace/form";
 import { marketDate, MarketEmpty, MarketHeading, MarketPagination, panel } from "@/components/marketplace/ui";
 
@@ -16,13 +18,26 @@ const actionLabels: Record<MarketModerationAction, string> = {
   dismiss: "Bildirim kapatıldı",
 };
 
-export default async function MarketModerationPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+export default async function MarketModerationPage({ searchParams }: { searchParams: Promise<{ page?: string; q?: string }> }) {
   const challenge = await adminChallenge("/admin/talepler");
   if (challenge) return challenge;
-  const page = marketPage((await searchParams).page);
-  const reports = await marketRead("moderation", page);
+  const params = await searchParams;
+  const page = marketPage(params.page);
+  const q = (params.q ?? "").slice(0, 100);
+  const [reports, found] = await Promise.all([marketRead("moderation", page),
+    (await createClient()).rpc("market_admin_providers", { p_q: q, p_page: 1 })]);
+  const providers = ((found.data ?? []) as { id: string; display_name: string; city: string; suspended: boolean; verified_at: string | null }[]).slice(0, 20);
   return <main className="mx-auto max-w-4xl px-5 py-10 text-ink">
     <MarketHeading title="Hizmet moderasyonu" description="Kullanıcı bildirimlerini incele, gerektiğinde profili askıya al veya değerlendirmeyi gizle." />
+    <section className={`mb-8 ${panel}`} aria-labelledby="verify-title">
+      <h2 id="verify-title" className="text-lg font-semibold">Usta doğrulama</h2>
+      <p className="mt-1 text-sm text-ink-2">Kimlik ve vergi belgesini kontrol ettiğin yayındaki ustaları doğrulanmış olarak işaretle.</p>
+      <form action="/admin/talepler" className="mt-3 flex flex-wrap gap-2"><input name="q" defaultValue={q} maxLength={100} placeholder="Usta adı" aria-label="Usta adı" className="min-h-11 min-w-0 flex-1 rounded-xl border border-line-strong bg-white px-3.5 text-sm" /><button type="submit" className="min-h-11 rounded-lg border border-line-strong bg-white px-5 text-sm font-semibold hover:bg-canvas">Ara</button></form>
+      {found.error ? <p role="alert" className="mt-3 text-sm text-danger-ink">Usta listesi yüklenemedi.</p> : providers.length ? <ul className="mt-3 grid gap-2">{providers.map((provider) => <li key={provider.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2">
+        <span className="min-w-0 break-words text-sm"><Link href={`/usta-bul/${provider.id}`} className="font-semibold hover:underline">{provider.display_name}</Link> · {provider.city}{provider.suspended ? " · askıda" : ""}{provider.verified_at ? " · doğrulanmış" : ""}</span>
+        <VerifyForm provider={provider.id} verified={!!provider.verified_at} />
+      </li>)}</ul> : <p className="mt-3 text-sm text-ink-2">Yayında usta bulunamadı.</p>}
+    </section>
     {reports.length ? <div className="grid gap-3">{reports.slice(0, 20).map((report) => <article className={panel} key={report.id}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0"><h2 className="break-words font-semibold">{report.display_name ?? report.title ?? "Hizmet bildirimi"}</h2>

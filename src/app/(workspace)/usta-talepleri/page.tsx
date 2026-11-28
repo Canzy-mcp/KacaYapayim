@@ -4,6 +4,9 @@ import { requireCompletedViewer } from "@/lib/viewer";
 import { marketDirectory, marketPage, marketRead } from "@/lib/marketplace/service";
 import { MarketForm } from "@/components/marketplace/form";
 import { ProfileCompleteness } from "@/components/marketplace/profile-completeness";
+import { PortfolioEditor, TrustForm } from "@/components/marketplace/trust-forms";
+import type { MarketPhoto } from "@kacayapayim/core/marketplace";
+import { createClient } from "@/lib/supabase/server";
 import { input, MarketHeading, MarketPagination, panel, plainButton, RequestList } from "@/components/marketplace/ui";
 
 export const metadata = { title: "Usta Talepleri" };
@@ -23,6 +26,7 @@ export default async function ProviderRequestsPage({ searchParams }: { searchPar
     marketRead("provider"), marketDirectory(), view === "provider" ? [] : marketRead(view, page),
   ]);
   const profile = settings.profile;
+  const photos: MarketPhoto[] = view === "provider" && profile ? ((await (await createClient()).rpc("market_portfolio_mine")).data as MarketPhoto[] | null) ?? [] : [];
   const live = profile?.published && !profile.suspended;
   return <div className="mx-auto max-w-5xl">
     <MarketHeading title="Usta Talepleri" description="Bölgende açılan ilanları ve doğrudan çağrıları incele. Tekliflerini ve anlaştığın işleri takip et." />
@@ -39,6 +43,7 @@ export default async function ProviderRequestsPage({ searchParams }: { searchPar
       <ProfileCompleteness profile={profile} />
       <MarketForm action="profile" label="Profili kaydet" success="Usta profilin güncellendi.">
         <label className="grid gap-1 text-sm font-medium">Görünen ad<input className={input} name="title" required minLength={2} maxLength={120} defaultValue={profile?.display_name ?? settings.business?.name} /></label>
+        <p className="text-sm text-muted">Ad veya il değişirse doğrulama rozeti kaldırılır.</p>
         <label className="grid gap-1 text-sm font-medium">Tanıtım<textarea className={input} name="body" maxLength={1600} rows={4} defaultValue={profile?.bio} placeholder="Yaptığın işleri ve deneyimini anlat." /></label>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1 text-sm font-medium">Hizmet ili<input className={input} name="city" required minLength={2} maxLength={80} defaultValue={profile?.city ?? settings.business?.city ?? ""} /></label>
@@ -49,6 +54,14 @@ export default async function ProviderRequestsPage({ searchParams }: { searchPar
         </fieldset>
         <label className="flex min-h-10 items-center gap-2 text-sm font-semibold"><input type="checkbox" name="published" defaultChecked={profile?.published} /> Profilimi rehberde yayınla ve yeni talepler al</label>
       </MarketForm>
+      {profile && <>
+        <div className="mt-8 border-t border-line pt-6"><h3 className="text-lg font-bold text-ink">Güven bilgileri</h3>
+          <p className="mb-3 mt-1 text-sm text-ink-2">Çalışma saatlerin ve başlangıç fiyatın müşterilere profilinde gösterilir.</p>
+          <TrustForm hours={profile.hours} min={profile.price_min} max={profile.price_max} /></div>
+        <div className="mt-8 border-t border-line pt-6"><h3 className="text-lg font-bold text-ink">İş fotoğrafları</h3>
+          <p className="mb-3 mt-1 text-sm text-ink-2">En fazla 8 fotoğraf ekle. Fotoğraflar yalnızca profilin yayında olduğu sürece herkese görünür.</p>
+          <PortfolioEditor photos={photos} /></div>
+      </>}
     </section> : <>
       {!live && view === "feed" && <div className={`mb-4 ${panel}`}><p className="text-sm text-ink-2">{profile?.suspended ? "Profilin askıda. Önceki tekliflerine ve üstlendiğin işlere Tekliflerim ve işlerim bölümünden ulaşabilirsin." : "Yeni çağrılar almak ve hizmet bölgendeki ilanlara teklif vermek için usta profilini yayımla."}</p><Link href={profile?.suspended ? "/usta-talepleri?gorunum=isler" : "/usta-talepleri?gorunum=profil"} className={`mt-3 ${plainButton}`}>{profile?.suspended ? "Tekliflerimi ve işlerimi gör" : "Usta profilini düzenle"}</Link></div>}
       <RequestList rows={rows.slice(0, 20)} categories={directory?.categories ?? []} empty={page > 1 ? "Bu sayfada talep yok." : view === "feed" ? "Hizmetlerine uygun yeni talep yok." : "Çağrıların, gönderdiğin teklifler ve üstlendiğin işler burada görünür."} />

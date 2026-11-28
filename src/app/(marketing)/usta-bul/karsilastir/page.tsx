@@ -4,7 +4,8 @@ import { ArrowLeft, X } from "lucide-react";
 import type { MarketCategory, MarketProvider } from "@kacayapayim/core/marketplace";
 import { marketDirectory } from "@/lib/marketplace/service";
 import { compareHref, directoryHref, parseCompareIds, parseDirectoryFilters, requestHref } from "@/lib/marketplace/prefill";
-import { linkButton, MarketEmpty, plainButton, Rating } from "@/components/marketplace/ui";
+import { linkButton, MarketEmpty, plainButton, Rating, VerifiedBadge } from "@/components/marketplace/ui";
+import { formatPriceBand, formatResponseTime } from "@/lib/marketplace/trust";
 
 export const metadata: Metadata = { title: "Usta Karşılaştır", robots: { index: false, follow: true }, alternates: { canonical: "/usta-bul/karsilastir" } };
 
@@ -23,6 +24,10 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
     { label: "İl", cell: (p) => p.city },
     { label: "Hizmet verdiği ilçeler", cell: (p) => p.districts.length ? p.districts.join(", ") : "Tüm ilçeler" },
     { label: "Puan", cell: (p) => <Rating provider={p} /> },
+    { label: "Doğrulama", cell: (p) => p.verified ? <VerifiedBadge provider={p} /> : "Doğrulanmadı" },
+    { label: "Çalışma saatleri", cell: (p) => p.hours || "Belirtilmemiş" },
+    { label: "Başlangıç fiyatı", cell: (p) => formatPriceBand(p.price_min, p.price_max) ?? "Belirtilmemiş" },
+    { label: "Yanıt süresi", cell: (p) => formatResponseTime(p.response_minutes) ?? "Yeterli veri yok" },
     { label: "Tanıtım", cell: (p) => p.bio ? <span className="line-clamp-4">{p.bio}</span> : "Tanıtım yazısı yok" },
   ];
   return <div className="bg-canvas text-ink"><div className="mx-auto max-w-[1180px] px-5 py-10 sm:px-8 sm:py-16">

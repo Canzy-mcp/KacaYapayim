@@ -4,7 +4,7 @@ import { Calculator } from "@/components/marketing/calculator";
 import { calculators } from "@/lib/marketing/calculators";
 import { calcSeo } from "@/lib/marketing/calc-seo";
 import { guides } from "@/lib/marketing/content";
-import { marjMarkupTable } from "@/lib/marketing/guides-data";
+import { karMarjiSteps, marjMarkupTable } from "@/lib/marketing/guides-data";
 import { tradeBySlug } from "@/lib/marketing/trades";
 import { breadcrumbNode, faqNode, graph, JsonLd, organizationId, siteMetadata, siteOrigin, webPageNode } from "@/lib/marketing/seo";
 import { Band, Byline, Callout, Display, EdCrumbs, Eyebrow, FaqList, Related, Table, body, h2, muted, pill, proseLink, type RelatedItem } from "@/lib/marketing/editorial";
@@ -51,6 +51,8 @@ export default async function Page({ params }: Props) {
       <h3 className="mt-10 text-xl font-semibold tracking-heading">Örnek hesap</h3><p className={`mt-3 ${body}`}>{s.example}</p>
       <Callout tone="warn" title="Sınırlar"><p>Bu hesap piyasa fiyatı veya bağlayıcı teklif değildir; sonuç yalnızca girdiğin değerlere dayanır. Vergiler dahil değildir. <Link href="/metodoloji" className={proseLink}>Metodolojiyi oku</Link></p></Callout>
       {isMarj && <>
+        <h2 className={`${h2} mt-14`}>Adım adım kâr marjı hesaplama</h2>
+        <ol className="mt-5 grid gap-3">{karMarjiSteps.map(([t, d], i) => <li key={t} className="flex gap-3 border-t border-line-strong pt-4 leading-[1.6]"><span aria-hidden="true" className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-bold text-primary">{i + 1}</span><span className="min-w-0"><strong>{t}.</strong> {d}</span></li>)}</ol>
         <h2 className={`${h2} mt-14`}>Kâr marjı ve markup farkı</h2>
         <p className={`mt-4 ${body}`}>Aynı kâr, hangi tabana bölündüğüne göre iki farklı yüzde verir.</p>
         <Table caption={marjMarkupTable.caption} head={marjMarkupTable.head} rows={marjMarkupTable.rows} />
@@ -60,7 +62,7 @@ export default async function Page({ params }: Props) {
     <Band narrow label="faq-title"><FaqList items={s.faqs} /></Band>
     <Band tone="gray" label="more">
       <Related items={related} id="more" title="İlgili rehberler ve usta listesi" />
-      <p className={`mt-8 ${muted}`}><Link href="/rehber" className={proseLink}>Tüm rehberler</Link> · <Link href="/hesaplama-araclari" className={proseLink}>Tüm hesaplama araçları</Link></p>
+      <p className={`mt-8 ${muted}`}>{relGuides.slice(2).map(g => <span key={g.slug}><Link href={`/rehber/${g.slug}`} className={proseLink}>{g.title}</Link>{" · "}</span>)}<Link href="/rehber" className={proseLink}>Tüm rehberler</Link> · <Link href="/hesaplama-araclari" className={proseLink}>Tüm hesaplama araçları</Link></p>
     </Band>
   </>;
 }

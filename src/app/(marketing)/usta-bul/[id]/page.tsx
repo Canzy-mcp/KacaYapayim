@@ -7,7 +7,9 @@ import { validMarketId } from "@kacayapayim/core/marketplace";
 import { marketDirectory, marketRead } from "@/lib/marketplace/service";
 import { getViewer } from "@/lib/viewer";
 import { MarketForm } from "@/components/marketplace/form";
-import { Avatar, input, linkButton, marketDate, MarketEmpty, panel, plainButton, Rating } from "@/components/marketplace/ui";
+import Image from "next/image";
+import { Avatar, input, linkButton, marketDate, MarketEmpty, panel, plainButton, Rating, VerifiedBadge } from "@/components/marketplace/ui";
+import { formatPriceBand, formatResponseTime } from "@/lib/marketplace/trust";
 import { directoryHref, requestHref, trimDescription } from "@/lib/marketplace/prefill";
 import { JsonLd, organizationId, siteMetadata, siteOrigin, websiteId } from "@/lib/marketing/seo";
 
@@ -45,6 +47,10 @@ export default async function ProviderPage({ params }: { params: Promise<{ id: s
   const areas = provider.districts.length ? provider.districts : [];
   const reviewCount = provider.review_count ?? 0;
   const business = `${url}#business`;
+  const photos = provider.portfolio ?? [];
+  const priceBand = formatPriceBand(provider.price_min, provider.price_max);
+  const responseTime = formatResponseTime(provider.response_minutes);
+  const photoAlt = (photo: { caption: string | null }, index: number) => photo.caption || `${provider.display_name} iş fotoğrafı ${index + 1}`;
   const jsonLd = [
     {
       "@context": "https://schema.org", "@type": "ProfilePage", "@id": `${url}#webpage`, url, name: `${provider.display_name} usta profili`, inLanguage: "tr-TR",
@@ -55,6 +61,8 @@ export default async function ProviderPage({ params }: { params: Promise<{ id: s
       "@context": "https://schema.org", "@type": "HomeAndConstructionBusiness", "@id": business, url, name: provider.display_name,
       ...(provider.bio ? { description: trimDescription(provider.bio, 300) } : {}),
       knowsAbout: services.map(({ name }) => name),
+      ...(photos.length ? { image: photos.map((photo) => `${siteOrigin}/api/usta/foto/${photo.id}`) } : {}),
+      ...(provider.price_min != null ? { priceRange: provider.price_max != null && provider.price_max > provider.price_min ? `₺${provider.price_min} - ₺${provider.price_max}` : `₺${provider.price_min}+` } : {}),
       areaServed: areas.length ? areas.map((district) => ({ "@type": "AdministrativeArea", name: `${district}, ${provider.city}` })) : { "@type": "City", name: provider.city },
       ...(reviewCount > 0 && provider.rating != null ? {
         aggregateRating: { "@type": "AggregateRating", ratingValue: provider.rating, reviewCount, bestRating: 5, worstRating: 1 },
@@ -80,6 +88,7 @@ export default async function ProviderPage({ params }: { params: Promise<{ id: s
           <h1 className="break-words text-[clamp(2rem,5vw,3.5rem)] font-[650] leading-[1.08] tracking-display">{provider.display_name}</h1>
           <p className="mt-3 flex items-start gap-2 break-words text-base text-ink-2"><MapPin size={16} aria-hidden="true" className="mt-1 shrink-0" /> <span className="min-w-0">{provider.city} · {areas.length ? areas.join(", ") : "Tüm ilçeler"}</span></p>
           <div className="mt-2"><Rating provider={provider} /></div>
+          {provider.verified && <div className="mt-2"><VerifiedBadge provider={provider} /></div>}
           {services.length > 0 && <ul className="mt-4 flex flex-wrap gap-2" aria-label="Hizmetler">{services.map((service) => <li key={service.slug} className="rounded-full bg-canvas px-3.5 py-1.5 text-sm font-medium">{service.name}</li>)}</ul>}
         </div>
       </div>
@@ -97,6 +106,22 @@ export default async function ProviderPage({ params }: { params: Promise<{ id: s
           <p className="break-words text-base leading-7 text-ink-2">{areas.length ? areas.join(", ") : "Tüm ilçeler"}</p>
         </section>
       </div>
+      {(provider.hours || priceBand || responseTime || provider.verified) && <section className={`mt-6 ${panel}`} aria-labelledby="trust-title">
+        <h2 id="trust-title" className="text-xl font-semibold tracking-heading">Çalışma bilgileri</h2>
+        <dl className="mt-3 grid gap-3 text-base text-ink-2 sm:grid-cols-2">
+          {provider.hours && <div><dt className="text-sm font-semibold text-ink">Çalışma saatleri</dt><dd className="break-words">{provider.hours}</dd></div>}
+          {responseTime && <div><dt className="text-sm font-semibold text-ink">Yanıt süresi</dt><dd>{responseTime}</dd></div>}
+          {priceBand && <div className="sm:col-span-2"><dt className="text-sm font-semibold text-ink">Fiyat</dt><dd>{priceBand}</dd></div>}
+          {provider.verified && <div className="sm:col-span-2"><dt className="text-sm font-semibold text-ink">Doğrulama</dt><dd>Kimlik ve vergi belgesi ekibimiz tarafından kontrol edildi. İş kalitesi garantisi değildir. <Link href="/guvenli-hizmet#dogrulama" className="font-semibold text-primary hover:underline">Nasıl doğruluyoruz?</Link></dd></div>}
+        </dl>
+      </section>}
+      {photos.length > 0 && <section className="mt-12" aria-labelledby="gallery-title">
+        <h2 id="gallery-title" className="mb-4 text-[clamp(1.6rem,3vw,2.25rem)] font-semibold tracking-heading">İş fotoğrafları</h2>
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">{photos.map((photo, index) => <li key={photo.id} className="relative min-w-0 overflow-hidden rounded-xl border border-line-strong bg-white">
+          <Image src={`/api/usta/foto/${photo.id}`} alt={photoAlt(photo, index)} unoptimized width={480} height={360} loading="lazy" sizes="(min-width: 768px) 25vw, 50vw" className="aspect-[4/3] w-full object-cover" />
+          {(photo.tag || photo.caption) && <p className="px-3 py-2 text-xs text-ink-2">{photo.tag && <span className="mr-1 font-semibold text-ink">{photo.tag === "before" ? "Önce" : "Sonra"}</span>}{photo.caption}</p>}
+        </li>)}</ul>
+      </section>}
       <section className="mt-12" aria-labelledby="reviews-title">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
           <h2 id="reviews-title" className="text-[clamp(1.6rem,3vw,2.25rem)] font-semibold tracking-heading">Müşteri değerlendirmeleri</h2>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { guides, guideChecks } from "@/lib/marketing/content";
 import { calculators } from "@/lib/marketing/calculators";
-import { formatDateTr, guideMetaTitles, guideDates, guideFaqs, guideGroups, guideLeads, guideTables, guideTradeSlugs, marjGuideSlugs, marjMarkupTable, sourcesFor } from "@/lib/marketing/guides-data";
+import { formatDateTr, guideMetaTitles, guideDates, guideFaqs, guideGroups, guideLeads, guideMetaDescriptions, guideRelatedSlugs, karMarjiSecondExample, karMarjiSteps, guideTables, guideTradeSlugs, marjGuideSlugs, marjMarkupTable, sourcesFor } from "@/lib/marketing/guides-data";
 import { breadcrumbNode, faqNode, graph, JsonLd, organizationId, siteMetadata, siteOrigin, siteSummary, webPageNode, websiteId } from "@/lib/marketing/seo";
 import { tradeBySlug } from "@/lib/marketing/trades";
 import { Band, Byline, Callout, Display, EdCrumbs, Eyebrow, FaqList, Photo, Related, SourceList, Summary, Table, body, h2, imageNode, muted, pill, pillOutline, proseLink, type RelatedItem } from "@/lib/marketing/editorial";
@@ -11,7 +11,7 @@ type Props = { params: Promise<{ slug: string }> };
 export function generateStaticParams() { return guides.map(g => ({ slug: g.slug })); }
 export async function generateMetadata({ params }: Props) {
   const { slug } = await params; const g = guides.find(x => x.slug === slug);
-  return g ? siteMetadata(guideMetaTitles[g.slug] ?? g.title, g.answer.length > 155 ? `${g.answer.slice(0, 152).trimEnd()}...` : g.answer, `/rehber/${g.slug}`, { type: "article", publishedTime: guideDates[g.slug].published, modifiedTime: guideDates[g.slug].modified }) : {};
+  return g ? siteMetadata(guideMetaTitles[g.slug] ?? g.title, guideMetaDescriptions[g.slug] ?? (g.answer.length > 155 ? `${g.answer.slice(0, 152).trimEnd()}...` : g.answer), `/rehber/${g.slug}`, { type: "article", publishedTime: guideDates[g.slug].published, modifiedTime: guideDates[g.slug].modified }) : {};
 }
 
 export default async function Page({ params }: Props) {
@@ -19,8 +19,7 @@ export default async function Page({ params }: Props) {
   const path = `/rehber/${g.slug}`; const url = `${siteOrigin}${path}`; const dates = guideDates[g.slug];
   const checks = guideChecks[g.slug]; const table = guideTables[g.slug]; const faqs = guideFaqs[g.slug]; const sources = sourcesFor(g.slug); const lead = guideLeads[g.slug];
   const group = guideGroups.find(x => (x.slugs as readonly string[]).includes(g.slug))!;
-  const siblings = guides.filter(x => x.slug !== g.slug && (group.slugs as readonly string[]).includes(x.slug)).slice(0, 2);
-  const other = guides.find(x => x.slug !== g.slug && !siblings.includes(x) && !(group.slugs as readonly string[]).includes(x.slug));
+  const siblings = (guideRelatedSlugs[g.slug] ?? []).flatMap(slug => guides.find(x => x.slug === slug) ?? []);
   const calc = calculators.find(c => g.related === `/hesaplama-araclari/${c.slug}`);
   const trade = tradeBySlug(guideTradeSlugs(g.slug)[0]);
   const photo = ["boyaci-teklifi-nasil-hazirlanir", "elektrik-isi-nasil-fiyatlandirilir"].includes(g.slug) && trade ? { src: `/images/marketing/${trade.image}.webp`, alt: trade.imageAlt, caption: "Temsili görsel" } : null;
@@ -29,8 +28,7 @@ export default async function Page({ params }: Props) {
   const crumbs = [{ name: "Ana Sayfa", path: "/" }, { name: "Rehber", path: "/rehber" }, { name: g.title, path }];
   const related: RelatedItem[] = [
     ...(calc ? [{ href: g.related, label: calc.title, note: "Kendi rakamlarınla hesapla." }] : []),
-    ...siblings.map(s => ({ href: `/rehber/${s.slug}`, label: s.title })),
-    trade ? { href: `/usta-bul?category=${trade.category}`, label: `${trade.name} ustası bul`, note: "İlgili hizmette yayındaki profilleri gör." } : { href: "/usta-bul", label: "Usta bul", note: "Hizmete ve ilçeye göre ustaları gör." },
+    ...siblings.map(s => ({ href: `/rehber/${s.slug}`, label: s.title, note: s.answer })),
   ].slice(0, 4);
   return <article>
     <JsonLd data={graph(
@@ -56,6 +54,13 @@ export default async function Page({ params }: Props) {
       <h2 className={`${h2} mt-14`}>Çalışılmış örnek</h2><p className={`mt-4 ${body}`}>{g.example}</p>
       {table && <Table caption={table.caption} head={table.head} rows={table.rows} />}
       <Callout tone="note" title="Örnekteki varsayımlar"><p>{lead.assumptions}</p></Callout>
+      {g.slug === "kar-marji-nasil-hesaplanir" && <>
+        <h2 className={`${h2} mt-14`}>Adım adım kâr marjı hesaplama</h2>
+        <ol className="mt-5 grid gap-3">{karMarjiSteps.map(([t, d], i) => <li key={t} className="flex gap-3 border-t border-line-strong pt-4 leading-[1.6]"><span aria-hidden="true" className="mt-1 grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-bold text-primary">{i + 1}</span><span className="min-w-0"><strong>{t}.</strong> {d}</span></li>)}</ol>
+        <p className={`mt-6 ${body}`}>Aynı yolu başka rakamlarla da izleyebilirsin. Maliyet 12.500 TL, satış fiyatı 17.500 TL olan bir işte sonuç şöyledir.</p>
+        <Table caption={karMarjiSecondExample.caption} head={karMarjiSecondExample.head} rows={karMarjiSecondExample.rows} />
+        <p className={`mt-4 ${body}`}>Tersini de yapabilirsin: hedef marj belliyse fiyat = maliyet ÷ (1 − marj). Maliyet 30.000 TL ve hedef marj %25 ise fiyat 30.000 ÷ 0,75 = 40.000 TL olur. Hesabı kendi rakamlarınla <Link href="/hesaplama-araclari/kar-marji" className={proseLink}>kâr marjı hesaplama aracında</Link> dene.</p>
+      </>}
       {isMarj && <>
         <h2 className={`${h2} mt-14`}>Kâr marjı ve markup farkı</h2>
         <p className={`mt-4 ${body}`}>İki yüzde aynı kârdan çıkar ama farklı tabana bölünür. Aşağıdaki tablo aynı 20.000 TL maliyeti iki yöntemle gösterir.</p>
@@ -74,7 +79,7 @@ export default async function Page({ params }: Props) {
     {faqs && <Band tone="gray" narrow label="faq-title"><FaqList items={faqs} /></Band>}
     <Band tone={faqs ? "white" : "gray"} label="related">
       <Related items={related} title="Aynı konudaki rehberler ve araçlar" />
-      <p className={`mt-8 ${muted}`}>Diğer rehberler: {other && <><Link href={`/rehber/${other.slug}`} className={proseLink}>{other.title}</Link>{" · "}</>}<Link href="/rehber" className={proseLink}>Tüm rehberler</Link></p>
+      <p className={`mt-8 ${muted}`}>{trade ? <><Link href={`/usta-bul?category=${trade.category}`} className={proseLink}>{trade.name} ustası bul</Link>{" · "}</> : <><Link href="/usta-bul" className={proseLink}>Usta bul</Link>{" · "}</>}Diğer rehberler: <Link href="/rehber" className={proseLink}>Tüm rehberler</Link></p>
       <div className="mt-12 max-w-[68ch]"><SourceList items={sources} /></div>
     </Band>
   </article>;

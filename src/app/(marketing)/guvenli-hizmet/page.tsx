@@ -11,6 +11,7 @@ const path = "/guvenli-hizmet";
 const blocks = [
   { id: "adres", h: "Adresin senin kontrolünde", text: "İlanda ve usta profillerinde açık adres görünmez. Bir ustayı seçtikten sonra adresini paylaşıp paylaşmayacağına sen karar verirsin. Paylaşırsan yalnızca seçtiğin usta görür. İş iptal edilirse paylaşım kapanır." },
   { id: "yorum", h: "Yorumlar tamamlanan işten gelir", text: "Yorumu yalnızca işi yaptıran müşteri, iş tamamlandı olarak işaretlendikten sonra yazabilir. Talebi olmayan biri puan veremez." },
+  { id: "dogrulama", h: "Doğrulanmış usta ne demek?", text: "Doğrulanmış usta rozeti, ustanın kimlik ve vergi belgesinin ekibimiz tarafından kontrol edildiği anlamına gelir. Rozeti yalnızca ekibimiz verir, usta kendisi ekleyemez. Rozet işin kalitesini garanti etmez; teklifi ve değerlendirmeleri yine de incele." },
   { id: "bildir", h: "Profili bildir", text: "Giriş yaptıktan sonra usta profilinin altındaki “Profili bildir” bölümünden uygunsuz ya da yanıltıcı bir profili bildirebilirsin. Bildirimleri ekibimiz inceler." },
   { id: "moderasyon", h: "İnceleme ve askıya alma", text: "Kurallara aykırı bir profil incelenir. Gerekirse profil askıya alınır; askıdaki profil aramalarda görünmez ve yeni talep almaz." },
   { id: "odeme", h: "Ödeme sizin aranızda", text: "Ödeme müşteri ile usta arasında yapılır. KaçaYapayım parayı tutmaz, emanet hesabı işletmez ve ödemeye aracılık etmez. Bu yüzden ödeme koşullarını iş başlamadan yazılı netleştirmeni öneririz." },

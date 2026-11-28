@@ -4,6 +4,7 @@ import { Button, Field, Notice, Screen } from "@/src/components/ui";
 import { marketReturnPath } from "@/src/lib/marketplace";
 import { useAppSession } from "@/src/lib/session";
 import { db } from "@/src/lib/supabase";
+import { signOut } from "@/src/lib/auth";
 
 export default function Mfa() {
   const { next } = useLocalSearchParams<{ next?: string }>();
@@ -52,6 +53,6 @@ export default function Mfa() {
       keyboardType="number-pad" />
     {!!error && <Notice error>{error}</Notice>}
     <Button title={busy ? "Doğrulanıyor…" : "Doğrula"} disabled={busy || code.length !== 6 || !factor} onPress={verify} />
-    <Button title="Çıkış yap" quiet onPress={async () => { await db().auth.signOut(); router.replace("/"); }} />
+    <Button title="Çıkış yap" quiet onPress={async () => { await signOut(); router.replace("/"); }} />
   </Screen>;
 }

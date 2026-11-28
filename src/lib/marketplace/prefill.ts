@@ -24,17 +24,25 @@ export function directoryHref(filters: Partial<DirectoryFilters>, extra: { page?
   return query.size ? `/usta-bul?${query}` : "/usta-bul";
 }
 
-export type RequestPrefill = { category: string; city: string; district: string };
+export type RequestPrefill = { category: string; city: string; district: string; budget?: string };
+
+// Budget prefill: whole TL only, 1 to 9,999,999,999 (calculator output range); anything else is dropped.
+export function clampBudget(value: unknown) {
+  if (typeof value !== "string" || !/^\d{1,10}$/.test(value)) return "";
+  const n = Number(value);
+  return n >= 1 && n <= 9_999_999_999 ? String(n) : "";
+}
 
 export function requestHref(values: Partial<RequestPrefill> & { usta?: string }) {
   const query = new URLSearchParams();
-  for (const key of ["usta", "category", "city", "district"] as const) if (values[key]) query.set(key, values[key]!);
+  for (const key of ["usta", "category", "city", "district", "budget"] as const) if (values[key]) query.set(key, values[key]!);
   return query.size ? `/talepler/yeni?${query}` : "/talepler/yeni";
 }
 
 export function parseRequestPrefill(params: Record<string, string | string[] | undefined>, categorySlugs: string[]): RequestPrefill {
   const category = typeof params.category === "string" && slug.test(params.category) && categorySlugs.includes(params.category) ? params.category : "";
-  return { category, city: cleanText(params.city, 80), district: cleanText(params.district, 80) };
+  const budget = clampBudget(params.budget);
+  return { category, city: cleanText(params.city, 80), district: cleanText(params.district, 80), ...(budget ? { budget } : {}) };
 }
 
 export const briefTemplates = [

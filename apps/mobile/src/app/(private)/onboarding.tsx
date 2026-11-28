@@ -7,6 +7,7 @@ import { Button, Choice, Field, Notice, Screen, SectionTitle } from "@/src/compo
 import { db } from "@/src/lib/supabase";
 import { useAppSession } from "@/src/lib/session";
 import { errorText, numberFromInput } from "@/src/lib/format";
+import { signOut } from "@/src/lib/auth";
 
 export default function Onboarding() {
   const { session, business, refresh } = useAppSession();
@@ -75,6 +76,6 @@ export default function Onboarding() {
     {Boolean(error) && <Notice error>{error}</Notice>}
     <Button title={busy ? "Kaydediliyor..." : "İşletmeyi Hazırla"} onPress={save} disabled={busy || !professions.length} />
     <Button title="Daha sonra" quiet disabled={busy} onPress={chooseCustomer} />
-    <Button title="Çıkış Yap" quiet onPress={async () => { await db().auth.signOut(); router.replace("/"); }} />
+    <Button title="Çıkış Yap" quiet onPress={async () => { await signOut(); router.replace("/"); }} />
   </Screen>;
 }

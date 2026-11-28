@@ -5,6 +5,8 @@ import { CategoryOptions, chip, CompareTray, input, linkButton, MarketEmpty, Mar
 import { marketDirectory, marketPage } from "@/lib/marketplace/service";
 import { cleanText, compareHref, directoryHref, filterKeys, maxCompare, parseCompareIds, parseDirectoryFilters, requestHref, type DirectoryFilters } from "@/lib/marketplace/prefill";
 import { JsonLd, organizationId, siteMetadata, siteOrigin, websiteId } from "@/lib/marketing/seo";
+import { locationIndex } from "@/lib/marketing/locations-data";
+import { locationPath, popularCities, popularCombos } from "@/lib/marketing/locations";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }): Promise<Metadata> {
   const params = await searchParams;
@@ -32,6 +34,7 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
   const toggle = (id: string) => directoryHref(filters, { page, compare: compare.includes(id) ? compare.filter((item) => item !== id) : [...compare, id] });
   const names = compare.flatMap((id) => providers.find((provider) => provider.id === id)?.display_name ?? []);
   const request = requestHref({ category: filters.category, city: filters.city, district: filters.district });
+  const places = !active.length && page === 1 ? await locationIndex() : null;
   const listUrl = `${siteOrigin}${directoryHref({}, { page })}`;
   const jsonLd = {
     "@context": "https://schema.org", "@type": "CollectionPage", "@id": `${listUrl}#collection`, url: listUrl, name: "Usta Bul", inLanguage: "tr-TR",
@@ -91,6 +94,10 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
       </div>
     </section>
 
+    {places && places.cities.size > 0 && <section aria-labelledby="popular-places" className="bg-white pt-12 sm:pt-16"><div className="mx-auto max-w-[1180px] px-5 sm:px-8">
+      <h2 id="popular-places" className="text-xl font-semibold tracking-heading sm:text-2xl">Popüler şehirler</h2>
+      <ul className="mt-4 flex flex-wrap gap-2">{[...popularCities(places).map((c) => ({ href: locationPath(c.slug), label: c.name })), ...popularCombos(places).map((c) => ({ href: c.href, label: c.label }))].map((c) => <li key={c.href}><Link href={c.href} className={plainButton}>{c.label}</Link></li>)}</ul>
+    </div></section>}
     <section className="bg-white py-12 sm:py-16"><div className="mx-auto max-w-[1180px] px-5 sm:px-8">
       <aside className="flex flex-wrap items-center justify-between gap-5 rounded-xl bg-canvas p-6 sm:p-10">
         <div className="flex min-w-0 items-start gap-3">

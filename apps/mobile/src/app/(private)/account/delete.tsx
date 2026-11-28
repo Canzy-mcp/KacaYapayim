@@ -3,6 +3,7 @@ import { Alert } from "react-native";
 import { router } from "expo-router";
 import { Button, Field, Notice, Screen } from "@/src/components/ui";
 import { db } from "@/src/lib/supabase";
+import { signOut } from "@/src/lib/auth";
 
 export default function DeleteAccount() {
   const [confirmation, setConfirmation] = useState("");
@@ -27,7 +28,7 @@ export default function DeleteAccount() {
       });
       const result = await response.json() as { ok?: boolean; error?: string };
       if (!response.ok || !result.ok) throw new Error(result.error || "Hesap silinemedi.");
-      await db().auth.signOut(); router.replace("/");
+      await signOut(); router.replace("/");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Hesap silinemedi."); }
     finally { setBusy(false); }
   }

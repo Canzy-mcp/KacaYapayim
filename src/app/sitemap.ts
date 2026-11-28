@@ -5,11 +5,14 @@ import { guideDates, siteContentModified } from "@/lib/marketing/guides-data";
 import { legalReady } from "@/lib/marketing/legal";
 import { siteOrigin, isStaging } from "@/lib/marketing/seo";
 import { createClient } from "@supabase/supabase-js";
+import { allLocationPaths } from "@/lib/marketing/locations";
+import { locationIndex } from "@/lib/marketing/locations-data";
 
 export const revalidate = 3600;
 
 const PAGE_SIZE = 20;
 const MAX_PROFILES = 2000;
+const MAX_LOCATIONS = 1000;
 
 // Published provider ids via the public directory function (granted to anon, so no service-role key is needed).
 // The RPC caps offset at 2000 profiles, far below the 50,000 URL sitemap limit, so one sitemap.xml is enough.
@@ -46,6 +49,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   if (legalReady) {
     entries.push(entry("/iletisim", 0.4, "monthly"));
+    // City, city+trade and district+trade pages that have at least one published provider (aggregate RPC, no profile data).
+    const locations = await locationIndex();
+    if (locations) for (const path of allLocationPaths(locations).slice(0, MAX_LOCATIONS)) entries.push({ url: `${siteOrigin}${path}`, changeFrequency: "weekly", priority: 0.6 });
     for (const id of await publishedProfileIds()) entries.push({ url: `${siteOrigin}/usta-bul/${id}`, changeFrequency: "weekly", priority: 0.6 });
   }
   return entries;

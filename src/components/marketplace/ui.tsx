@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin, Star } from "lucide-react";
+import { ArrowRight, BadgeCheck, MapPin, Star } from "lucide-react";
 import { marketStateLabels, type MarketCategory, type MarketProvider, type MarketRequest } from "@kacayapayim/core/marketplace";
 import { MiniProgress } from "./timeline";
 
@@ -55,6 +55,12 @@ export function Rating({ provider }: { provider: Pick<MarketProvider, "rating" |
     {provider.rating.toLocaleString("tr-TR")} <span className="font-normal text-ink-2">({provider.review_count} değerlendirme)</span></p>;
 }
 
+export function VerifiedBadge({ provider }: { provider: Pick<MarketProvider, "verified"> }) {
+  if (!provider.verified) return null;
+  return <Link href="/guvenli-hizmet#dogrulama" title="Kimlik ve vergi belgesi ekibimiz tarafından kontrol edildi. İş kalitesi garantisi değildir." className={`inline-flex min-h-6 items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-semibold text-success-ink hover:underline ${focus}`}>
+    <BadgeCheck size={14} aria-hidden="true" />Doğrulanmış usta<span className="sr-only"> (kimlik ve vergi belgesi kontrol edildi, iş kalitesi garantisi değildir)</span></Link>;
+}
+
 export function Avatar({ name, size = "md" }: { name: string; size?: "md" | "lg" }) {
   return <span aria-hidden="true" className={`grid shrink-0 place-items-center rounded-full bg-primary-soft font-semibold text-primary ${size === "lg" ? "size-16 text-2xl" : "size-12 text-lg"}`}>{Array.from(name.trim())[0]?.toLocaleUpperCase("tr-TR") ?? "U"}</span>;
 }
@@ -71,6 +77,7 @@ export function ProviderCard({ provider, categories, compare, children }: {
         <p className="mt-1 flex items-start gap-1 text-sm text-ink-2"><MapPin size={14} className="mt-0.5 shrink-0" aria-hidden="true" /><span className="min-w-0 break-words">{provider.city} · {provider.districts.length ? provider.districts.join(", ") : "Tüm ilçeler"}</span></p></div>
     </div>
     <Rating provider={provider} />
+    {provider.verified && <div><VerifiedBadge provider={provider} /></div>}
     {services.length > 0 && <ul className="flex flex-wrap gap-1.5" aria-label="Hizmetler">{services.map((item) =>
       <li key={item.slug} className="rounded-full bg-canvas px-3 py-1 text-xs font-medium text-ink">{item.name}</li>)}</ul>}
     {provider.bio && <p className="line-clamp-3 break-words text-sm leading-relaxed text-ink-2">{provider.bio}</p>}

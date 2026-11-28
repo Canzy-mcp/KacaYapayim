@@ -5,7 +5,7 @@ import test from "node:test";
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const { trades, quotePrice } = await import("../src/lib/marketing/trades.ts");
 const { guides, professions } = await import("../src/lib/marketing/content.ts");
-const { guideGroups, guideDates, guideTables, guideMetaTitles } = await import("../src/lib/marketing/guides-data.ts");
+const { guideGroups, guideDates, guideTables, guideMetaTitles, guideMetaDescriptions } = await import("../src/lib/marketing/guides-data.ts");
 const { calcSeo } = await import("../src/lib/marketing/calc-seo.ts");
 const { calculators } = await import("../src/lib/marketing/calculators.ts");
 const TEMPLATE = " | KaçaYapayım".length;
@@ -39,7 +39,7 @@ test("basliklar ve aciklamalar sinirlar icinde", () => {
   const titles = [
     ...trades.map((t) => [t.metaTitle, t.metaDescription]),
     ...Object.values(calcSeo).map((c) => [c.metaTitle, c.metaDescription]),
-    ...guides.map((g) => [guideMetaTitles[g.slug] ?? g.title, g.answer.length > 155 ? "x".repeat(155) : g.answer]),
+    ...guides.map((g) => [guideMetaTitles[g.slug] ?? g.title, guideMetaDescriptions[g.slug]]),
   ];
   for (const [title, description] of titles) {
     assert.ok(title.length + TEMPLATE <= 60, `${title} (${title.length + TEMPLATE})`);

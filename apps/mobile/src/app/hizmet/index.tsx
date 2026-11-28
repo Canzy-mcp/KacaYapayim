@@ -1,11 +1,12 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { router } from "expo-router";
 import { StyleSheet, Text } from "react-native";
 import { Button, Card, Empty, Field, Notice, Row, SectionTitle, palette } from "@/src/components/ui";
 import { ServiceCategories, ServiceLoadState, ServiceScreen, ServiceText, useMarketLoad } from "@/src/components/marketplace";
 import { directory } from "@/src/lib/marketplace";
 import { useAppSession } from "@/src/lib/session";
-import { db } from "@/src/lib/supabase";
+import { signOut as signOutAccount } from "@/src/lib/auth";
+import { registerPush, type PushState } from "@/src/lib/push";
 
 export default function ServiceHome() {
   const { session, business, loading, requiresMfa, refresh } = useAppSession();
@@ -19,6 +20,8 @@ export default function ServiceHome() {
   const [showFilters, setShowFilters] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [accountError, setAccountError] = useState("");
+  const [push, setPush] = useState<PushState>("unavailable");
+  useEffect(() => { if (session) void registerPush(false).then(setPush); }, [session]);
   const results = useMarketLoad(useCallback(() => directory({ ...filters, page: String(page) }), [filters, page]));
   const { data } = results;
   const filtered = Object.values(filters).some(Boolean);
@@ -35,7 +38,7 @@ export default function ServiceHome() {
     setSigningOut(true);
     setAccountError("");
     try {
-      const { error } = await db().auth.signOut();
+      const { error } = await signOutAccount();
       if (error) throw error;
       await refresh();
       router.replace("/");
@@ -100,6 +103,7 @@ export default function ServiceHome() {
       </>}
       <ServiceText>{session.user.email}</ServiceText>
       <Button title="Hesap silme" quiet onPress={() => router.push("/account/delete")} />
+      {session && push === "needs-permission" && <Button title="Bildirimleri aç" quiet onPress={() => void registerPush(true).then(setPush)} />}
       <Button title={signingOut ? "Çıkış yapılıyor…" : "Çıkış yap"} quiet disabled={signingOut} onPress={signOut} />
       {accountError && <Notice error>{accountError}</Notice>}
     </Card> : <Card><Button title="Giriş yap" quiet onPress={() => router.push({ pathname: "/(auth)/login", params: { next: "/hizmet" } })} /></Card>)}

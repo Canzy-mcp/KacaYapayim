@@ -14,7 +14,7 @@ export default async function NewMarketRequestPage({ searchParams }: { searchPar
   if (params.usta !== undefined && usta === undefined) notFound();
   if (usta !== undefined && !validMarketId(usta)) notFound();
   const raw = parseRequestPrefill(params, []);
-  await requireMarketViewer(requestHref({ usta, category: typeof params.category === "string" ? params.category : "", city: raw.city, district: raw.district }));
+  await requireMarketViewer(requestHref({ usta, category: typeof params.category === "string" ? params.category : "", city: raw.city, district: raw.district, budget: raw.budget }));
   const [directory, settings] = await Promise.all([marketDirectory(usta ? { id: usta } : {}), usta ? marketRead("provider") : null]);
   if (!directory) notFound();
   const provider = usta ? directory.providers.find((entry) => entry.id.toLowerCase() === usta.toLowerCase()) : undefined;
