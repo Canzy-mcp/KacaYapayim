@@ -429,7 +429,7 @@ a.ky-card { transition: border-color .15s, transform .15s; } a.ky-card:hover { b
 .ky-island-brand { display: inline-flex; align-items: center; margin-right: 6px; font-size: 16px; }
 .ky-island .brand-wordmark { color: #fff; }
 .ky-island-links { display: grid; grid-template-columns: minmax(0px, 1fr); opacity: 1; transition: grid-template-columns .6s var(--ease-island), opacity .3s ease; }
-.ky-island-links > div { display: flex; align-items: center; gap: 2px; min-width: 0; overflow: hidden; white-space: nowrap; }
+.ky-island-links > div { display: flex; align-items: center; gap: 2px; min-width: 0; overflow-x: clip; overflow-y: visible; white-space: nowrap; }
 .ky-island.is-compact .ky-island-links, .ky-island.is-open .ky-island-links { grid-template-columns: minmax(0px, 0fr); opacity: 0; }
 .ky-island-links a, .ky-island .ky-nav-group > a, .ky-island .ky-nav-group > button { display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 12px; border-radius: 999px; font-size: 14px; font-weight: 500; color: rgb(255 255 255 / .72); transition: color .2s, background-color .2s; cursor: pointer; }
 .ky-island .ky-nav-group > button.ky-nav-chevron { padding: 0 8px 0 0; margin-left: -10px; }
