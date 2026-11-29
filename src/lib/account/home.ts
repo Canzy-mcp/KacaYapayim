@@ -28,7 +28,7 @@ function newRequestQuery(raw: string) {
 
 export function requestReturnPath(value: unknown) {
   if (typeof value !== "string" || value !== value.trim()) return undefined;
-  if (["/admin", "/admin/analytics", "/admin/professions", "/admin/talepler", "/admin/kurucu-ustalar", "/onboarding", providerSetupPath,
+  if (["/admin", "/admin/analytics", "/admin/professions", "/admin/talepler", "/onboarding", providerSetupPath,
     "/talepler", "/talepler/yeni", "/talepler/bildirimler", "/talepler/favoriler", "/talepler/hesap"].includes(value)) return value;
   if (/^\/admin\?gun=(?:7|30|90)$/.test(value) || /^\/admin\/talepler\?page=(?:[1-9]\d?|10[01])$/.test(value)) return value;
   const profession = /^\/admin\/professions\?id=([^&]+)$/.exec(value)?.[1];

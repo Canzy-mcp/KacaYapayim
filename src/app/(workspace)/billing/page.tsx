@@ -40,7 +40,7 @@ export default async function BillingPage() {
     city: business.city ?? "",
   } : undefined;
   const statusText = member
-    ? (subscription?.provider === "founding" ? "Kurucu usta üyeliği: ücretsiz ve süresiz." : subscription?.provider === "grandfathered" ? "Mevcut ustalara tanınan ücretsiz, süresiz üyelik." : "Tek seferlik ödeme alındı. Üyeliğin süresiz.")
+    ? (subscription?.provider === "grandfathered" ? "Mevcut ustalara tanınan ücretsiz, süresiz üyelik." : "Tek seferlik ödeme alındı. Üyeliğin süresiz.")
     : "Teklif hazırlamak ve pazar yerinde teklif vermek için usta üyeliği gerekir.";
 
   return <div className="mx-auto max-w-[1180px] text-ink">
@@ -48,7 +48,7 @@ export default async function BillingPage() {
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <section className="min-w-0 rounded-2xl border border-line bg-white p-6">
         <p className="text-sm font-medium text-ink-2">Durum</p>
-        <h2 className="mt-2 text-[27px] font-semibold tracking-tight">{member ? (subscription?.provider === "founding" ? "Kurucu Usta" : "Usta Üyelik") : "Üyelik yok"}</h2>
+        <h2 className="mt-2 text-[27px] font-semibold tracking-tight">{member ? "Usta Üyelik" : "Üyelik yok"}</h2>
         <p className="mt-2 text-sm text-ink-2">{statusText}</p>
         <p className="mt-4 text-sm text-ink-2">Müşterilerin ve tekliflerin her durumda saklanır.</p>
       </section>
