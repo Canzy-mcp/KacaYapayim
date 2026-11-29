@@ -1,6 +1,7 @@
 name: Database backup
 # Supabase Free has no backups. Nightly encrypted dump kept 14 days as a workflow artifact.
-# Secrets: SUPABASE_DB_URL (Session pooler URI with password), BACKUP_PASSPHRASE (long random). See docs/BACKUP_AND_MONITORING.md.
+# Secrets: SUPABASE_DB_PASSWORD (database password), BACKUP_PASSPHRASE (long random). See docs/BACKUP_AND_MONITORING.md.
+# SUPABASE_DB_URL, if set, overrides the session pooler address built below.
 on:
   schedule:
     - cron: "17 0 * * *"
@@ -13,13 +14,21 @@ jobs:
     timeout-minutes: 30
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
     steps:
       - name: Check secrets
         id: secrets
         run: |
-          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
-            echo "::warning::SUPABASE_DB_URL or BACKUP_PASSPHRASE missing; backup skipped."
+          db_url="$SUPABASE_DB_URL"
+          if [ -z "$db_url" ] && [ -n "$SUPABASE_DB_PASSWORD" ]; then
+            password=$(python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["SUPABASE_DB_PASSWORD"], safe=""))')
+            echo "::add-mask::$password"
+            db_url="postgresql://postgres.ryspkilfryezliaobnyv:$password@aws-1-eu-central-1.pooler.supabase.com:5432/postgres"
+          fi
+          if [ -n "$db_url" ]; then echo "::add-mask::$db_url"; echo "DB_URL=$db_url" >> "$GITHUB_ENV"; fi
+          if [ -z "$db_url" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::warning::SUPABASE_DB_PASSWORD or BACKUP_PASSPHRASE missing; backup skipped."
             echo "ready=false" >> "$GITHUB_OUTPUT"
           else
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -32,9 +41,9 @@ jobs:
         if: steps.secrets.outputs.ready == 'true'
         run: |
           mkdir backup
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/roles.sql --role-only
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/schema.sql
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/data.sql --use-copy --data-only
+          supabase db dump --db-url "$DB_URL" -f backup/roles.sql --role-only
+          supabase db dump --db-url "$DB_URL" -f backup/schema.sql
+          supabase db dump --db-url "$DB_URL" -f backup/data.sql --use-copy --data-only
           test -s backup/schema.sql && test -s backup/data.sql
           tar -czf backup.tar.gz backup
           gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" --symmetric --cipher-algo AES256 -o "kacayapayim-db-$(date -u +%Y%m%d).tar.gz.gpg" backup.tar.gz

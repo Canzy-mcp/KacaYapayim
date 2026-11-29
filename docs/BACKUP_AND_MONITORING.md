@@ -6,8 +6,8 @@
 
 Kurulum (bir kez):
 
-1. Supabase > Project Settings > Database > Connection string > **Session pooler** URI'sini kopyala ve parolayı yerine yaz.
-2. GitHub > Settings > Secrets and variables > Actions'a iki secret ekle: `SUPABASE_DB_URL` (bu URI) ve `BACKUP_PASSPHRASE` (en az 32 rastgele karakter; bir parola yöneticisinde sakla).
+1. Veritabanı parolasını bilmiyorsan Supabase > Connect > Session pooler > **Reset database password** > **Generate a password** ile yenisini al. Site bu parolayı kullanmaz.
+2. GitHub > Settings > Secrets and variables > Actions'a iki secret ekle: `SUPABASE_DB_PASSWORD` (yalnızca parola; bağlantı adresini iş akışı kurar) ve `BACKUP_PASSPHRASE` (en az 32 rastgele karakter; bir parola yöneticisinde sakla). Adres değişirse tam URI `SUPABASE_DB_URL` secret'ı olarak verilebilir.
 3. Actions > Database backup > Run workflow ile ilk yedeği elle al. Artifact'ı indirip aşağıdaki gibi açabildiğini doğrula.
 
 Açma ve geri yükleme (önce ayrı bir test projesinde dene):
