@@ -8,7 +8,7 @@ Kod, veritabanı göçleri ve canlı site incelendi. Kodda veri sızdıran veya 
 |---|---|---|
 | 1 | Supabase Free planda yedek yok | `.github/workflows/backup.yml` eklendi (gece, şifreli, 14 gün). Secret'ları sen girersin, bkz. [BACKUP_AND_MONITORING.md](BACKUP_AND_MONITORING.md). |
 | 2 | iyzico `fraudStatus` kontrol edilmiyordu; incelemedeki ödeme üyeliği açıyordu | Düzeltildi: yalnızca `fraudStatus` 1 ise açılır. İncelemedeki ödeme, onaylanınca imzalı webhook veya `/billing` uzlaştırması ile açılır. |
-| 3 | Giriş, kayıt ve şifre sıfırlamada bot koruması yok | Cloudflare Turnstile eklendi, sunucuda doğrulanır. İki anahtar girilene kadar kapalıdır. |
+| 3 | Giriş, kayıt ve şifre sıfırlamada bot koruması yok | Cloudflare Turnstile eklendi, sunucuda doğrulanır. 29 Kasım'da widget oluşturuldu ve iki anahtar Vercel'e girildi; canlıda açık. |
 | 4 | Parola en az 8 karakter, sızdırılmış parola kontrolü kapalı | Plan koşulu (Supabase Pro). Açık risk olarak kayıtlı. |
 | 5 | `send.kacayapayim.com` için Resend DNS yok, e-posta bildirimleri gitmiyor; DMARC `p=none` | Yapıldı (29 Kasım): Resend'de `send.kacayapayim.com` (eu-west-1) doğrulandı, DKIM ve gönderim CNAME'leri Hostinger'da. Vercel'de `RESEND_API_KEY`, `EMAIL_FROM`, `CRON_SECRET` var. DMARC'a `rua` eklendi. |
 | 6 | `/api/og` herkesin istediği metni markalı görsele basmasına izin veriyordu | Düzeltildi: başlık ve açıklama site tarafından imzalanır; imzasız metin varsayılan yazıya düşer. Dakikada 60 istek sınırı eklendi. |
@@ -27,9 +27,9 @@ Yapıldı: Supabase izinli yönlendirmelerine `kacayapayim://auth/callback` ekle
 Kalan (gizli değer veya giriş gerektirir):
 
 1. **iyzico:** Vercel'de `BILLING_PROVIDER` ve `IYZICO_*` yok; canlıda 199 ₺ ödenemiyor, yeni usta profil yayınlayamıyor ve teklif veremiyor. Kurulum: [IYZICO_SETUP.md](IYZICO_SETUP.md).
-2. **Zamanlayıcı:** Supabase SQL Editor'de bildirim zamanlayıcı SQL'ini çalıştır (vault secret'ları + `cron.schedule`, [NOTIFICATIONS.md](NOTIFICATIONS.md)).
-3. **Yedek:** GitHub Actions secret'ları `SUPABASE_DB_URL` ve `BACKUP_PASSPHRASE`; ardından Database backup iş akışını elle çalıştır.
-4. **Turnstile:** Cloudflare > Turnstile > Add widget (`kacayapayim.com`, `www.kacayapayim.com`); Vercel'e `NEXT_PUBLIC_TURNSTILE_SITE_KEY` ve `TURNSTILE_SECRET_KEY`. Supabase'in kendi CAPTCHA ayarını açma: mobil uygulama ve parola doğrulama akışları CAPTCHA token'ı göndermiyor.
+2. **Zamanlayıcı:** kuruldu; pg_cron her 2 dakikada çağırıyor, sır Vault'ta üretildi ve `verify_cron_secret` ile doğrulanıyor.
+3. **Yedek:** `SUPABASE_DB_PASSWORD` ve `BACKUP_PASSPHRASE` secret'ları girildi; ilk yedek başarıyla alındı.
+4. **Turnstile:** kuruldu. Supabase'in kendi CAPTCHA ayarını açma: mobil uygulama ve parola doğrulama akışları CAPTCHA token'ı göndermiyor.
 5. **Vercel 2FA** aç. `BACKUP_PASSPHRASE` Vercel'de gerekmez, silinebilir.
 6. **2–4 hafta sonra:** DMARC raporlarında yalnızca Hostinger ve Resend görünüyorsa `p=quarantine` yap.
 7. **İsteğe bağlı:** Expo "Enhanced push security" + `EXPO_ACCESS_TOKEN`; CAA kaydı.
