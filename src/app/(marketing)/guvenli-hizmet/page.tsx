@@ -44,6 +44,7 @@ export default function Page() {
       <Intro eyebrow="Müşteriler için" h="Daha güvenli bir iş için beş ipucu." id="tips-title" />
       <ul className="mt-8 grid max-w-3xl gap-3">{tips.map(t => <li key={t} className="flex gap-3 rounded-xl border border-line-strong bg-white p-5 leading-[1.55]"><span aria-hidden="true" className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-bold text-primary">✓</span><span className="min-w-0">{t}</span></li>)}</ul>
       <p className="mt-8"><Link href="/nasil-calisir" className={textLink}>Süreç nasıl işliyor?</Link></p>
+      <p className="mt-3">Ustayı seçerken <Link href="/rehber/usta-secerken-nelere-dikkat-edilmeli" className={textLink}>nelere dikkat etmen gerektiğini</Link> da oku.</p>
     </Band>
     <Band tone="gray" label="faq-title"><Faq items={faqs} /></Band>
     <CtaBand id="cta-title" h="Güvenle usta bul." text="Müşteriler için ücretsiz."><Link href="/usta-bul" className={ctaLight}>Usta bul</Link><Link href="/iletisim" className={ctaGhost}>Bize yaz</Link></CtaBand>

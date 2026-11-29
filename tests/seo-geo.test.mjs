@@ -49,7 +49,7 @@ test("basliklar ve aciklamalar sinirlar icinde", () => {
 });
 
 test("her meslek icin usta bul, ilan ve kapsam icerigi var", () => {
-  assert.deepEqual(trades.map((t) => [t.slug, t.category]), [["boyaci", "boya"], ["elektrikci", "elektrik"], ["tesisatci", "tesisat"], ["klimaci", "klima"]]);
+  assert.deepEqual(trades.map((t) => [t.slug, t.category]), [["boyaci", "boya"], ["elektrikci", "elektrik"], ["tesisatci", "tesisat"], ["klimaci", "klima"], ["kombici", "isitma"], ["tadilatci", "tadilat"]]);
   for (const p of professions) assert.ok(trades.some((t) => t.slug === p.slug));
   for (const t of trades) {
     assert.ok(t.h1.endsWith("ustası bul ve fiyat hesapla"));

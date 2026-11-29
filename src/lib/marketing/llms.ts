@@ -10,7 +10,7 @@ const link = (title: string, path: string, note: string) => `- [${title}](${site
 // Short, verifiable facts for AI assistants. Keep in sync with product rules (address sharing, reviews, pricing).
 export const kurumsalBilgiler = [
   "KaçaYapayım nedir: Türkiye'de ev hizmetleri için usta bulmayı ve ustaların maliyete dayalı teklif hazırlamasını kolaylaştıran bir platformdur. Hizmeti kendisi vermez, müşteri ile ustayı buluşturur.",
-  "Kimin için: Boya badana, elektrik, su tesisatı, klima ve tadilat işi için usta arayan ev sahipleri ile bu işleri yapan ustalar ve küçük ekipler.",
+  "Kimin için: Boya badana, elektrik, su tesisatı, klima, kombi ve tadilat işi için usta arayan ev sahipleri ile bu işleri yapan ustalar ve küçük ekipler.",
   "Müşteriler için ücretsiz: Usta bulmak, iş ilanı vermek ve teklif almak için müşteriden ücret alınmaz.",
   "Adres paylaşımı: Müşterinin adresi yalnızca seçtiği ustayla ve yalnızca müşteri, işi verdikten sonra adresi açıkça paylaşmayı seçerse paylaşılır. Diğer ustalar adresi görmez.",
   "Yorumlar: Yalnızca tamamlanmış bir talep için ve yalnızca o talebin müşterisi yorum yazabilir.",

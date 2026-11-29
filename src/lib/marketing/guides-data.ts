@@ -3,13 +3,15 @@ export const guideGroups = [
   { id: "fiyat", question: "Teklif fiyatımı nasıl belirlerim?", intro: "Maliyetten hedef kâra giden hesabı ve en sık karıştırılan yüzdeleri açıklar.", slugs: ["kar-marji-nasil-hesaplanir", "teklif-fiyati-nasil-belirlenir", "markup-ve-marj-farki"] },
   { id: "maliyet", question: "Bir işin maliyeti neden oluşur?", intro: "Malzeme, işçilik, sarf ve yolu tek tek görmek için.", slugs: ["is-maliyeti-nasil-hesaplanir", "iscilik-maliyeti-nasil-hesaplanir"] },
   { id: "meslek", question: "Mesleğime göre nasıl hesaplarım?", intro: "Boya ve elektrik işlerinin kalemleriyle çalışılmış örnekler.", slugs: ["boyaci-teklifi-nasil-hazirlanir", "elektrik-isi-nasil-fiyatlandirilir"] },
-  { id: "musteri", question: "Müşteriyle fiyat ve ödeme konusunda nasıl anlaşırım?", intro: "Ödeme koşulu, indirim sınırı ve ustalardan fiyat alma konuları.", slugs: ["teklifte-odeme-kosullari", "pazarlikta-ne-kadar-indirim", "usta-yaklasik-fiyat-nasil-alinir"] },
+  { id: "musteri", question: "Müşteriyle fiyat ve ödeme konusunda nasıl anlaşırım?", intro: "Ödeme koşulu, indirim sınırı ve ustalardan fiyat alma konuları.", slugs: ["teklifte-odeme-kosullari", "pazarlikta-ne-kadar-indirim"] },
+  { id: "usta-secimi", question: "Doğru ustayı nasıl seçerim?", intro: "Ev sahibi olarak usta seçerken, teklif alırken ve teklifleri kıyaslarken bakacakların.", slugs: ["usta-secerken-nelere-dikkat-edilmeli", "teklifler-nasil-karsilastirilir", "usta-yaklasik-fiyat-nasil-alinir"] },
 ] as const;
 
 // Bumped when guide content changes (FAQ, descriptions, related links, kar marji section).
 const guidesModified = "2026-11-28";
+const customerGuideSlugs: string[] = ["usta-secerken-nelere-dikkat-edilmeli", "teklifler-nasil-karsilastirilir"];
 export const guideDates: Record<string, { published: string; modified: string }> = Object.fromEntries(
-  guideGroups.flatMap((g) => g.slugs).map((slug) => [slug, slug === "usta-yaklasik-fiyat-nasil-alinir" ? { published: "2026-11-20", modified: guidesModified } : { published: "2026-09-30", modified: guidesModified }]),
+  guideGroups.flatMap((g) => g.slugs).map((slug) => [slug, slug === "usta-yaklasik-fiyat-nasil-alinir" ? { published: "2026-11-20", modified: guidesModified } : customerGuideSlugs.includes(slug) ? { published: "2026-11-29", modified: "2026-11-29" } : { published: "2026-09-30", modified: guidesModified }]),
 );
 
 const months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
@@ -25,6 +27,9 @@ export const guideSources: Record<string, GuideSource[]> = {
   "teklif-fiyati-nasil-belirlenir": [methodology, tbk],
   "teklifte-odeme-kosullari": [methodology, tbk],
 };
+const safety: GuideSource = { label: "KaçaYapayım güvenli hizmet kuralları", url: "/guvenli-hizmet", note: "Doğrulanmış usta rozeti, adres paylaşımı ve yorum kuralları." };
+guideSources["usta-secerken-nelere-dikkat-edilmeli"] = [safety];
+guideSources["teklifler-nasil-karsilastirilir"] = [safety];
 export const sourcesFor = (slug: string) => guideSources[slug] ?? [methodology];
 
 export type GuideTable = { caption: string; head: string[]; rows: string[][] };
@@ -36,6 +41,8 @@ export const guideTables: Record<string, GuideTable> = {
   "iscilik-maliyeti-nasil-hesaplanir": { caption: "Örnek işçilik hesabı", head: ["Kişi", "Gün", "Günlük maliyet", "Toplam"], rows: [["Usta", "3", "3.000 TL", "9.000 TL"], ["Yardımcı", "2", "1.800 TL", "3.600 TL"], ["Toplam", "", "", "12.600 TL"]] },
   "boyaci-teklifi-nasil-hazirlanir": { caption: "Boya miktarını etkileyen girdiler", head: ["Girdi", "Örnek değer"], rows: [["Duvar alanı", "100 m²"], ["Kat sayısı", "2"], ["Örtücülük", "10 m²/L"], ["Fire", "%10"], ["Gereken boya", "100 × 2 ÷ 10 × 1,10 = 22 L"]] },
   "elektrik-isi-nasil-fiyatlandirilir": { caption: "Üç kalemin örnek maliyeti", head: ["Kalem", "Hesap", "Tutar"], rows: [["Kablo", "100 m × 20 TL", "2.000 TL"], ["Priz", "10 × 250 TL", "2.500 TL"], ["İşçilik", "2 gün × 3.000 TL", "6.000 TL"], ["Toplam", "", "10.500 TL"]] },
+  "usta-secerken-nelere-dikkat-edilmeli": { caption: "Usta seçerken neye bakılır?", head: ["Bakacağın şey", "Ne gösterir", "Eksikse ne yap"], rows: [["Profil ve hizmet bölgesi", "Ustanın senin işini ve bölgeni yaptığı", "Başka profile bak"], ["Doğrulanmış usta rozeti", "Kimlik ve vergi belgesinin kontrol edildiği", "Rozeti kalite garantisi sayma"], ["Tamamlanmış işlerden yorum", "Gerçek bir işin sonucu", "Yorum yoksa keşfi ve yazılı kapsamı sıkı tut"], ["Yazılı kapsam", "Neyin dahil, neyin hariç olduğu", "Teklifi yazıya dökmesini iste"], ["Ödeme planı", "Paranın hangi aşamada ödeneceği", "Aşamalara böl, son ödemeyi teslimde yap"], ["Garanti", "İş sonrası kime başvuracağın", "Süreyi ve kapsamı yazdır"]] },
+  "teklifler-nasil-karsilastirilir": { caption: "Teklifleri yan yana koyarken", head: ["Madde", "Neye bakarsın", "Fark çıkarsa"], rows: [["Kapsam", "Hangi oda, hangi iş", "Eksik işi ekletip fiyatı güncellet"], ["Malzeme", "Dahil mi, kimin alacağı", "Aynı varsayıma çek"], ["Marka ve miktar", "Ürün, model, litre, adet, metre", "Aynı marka ve miktarı yazdır"], ["Süre", "Başlangıç ve bitiş tarihi", "Gecikmede ne olacağını sor"], ["Ödeme koşulu", "Avans, ara ödeme, son ödeme", "Aynı plana çevirip tutarı kıyasla"], ["Hariç işler", "Teklif dışında bırakılanlar", "Ek ücret çıkabilecek kalemleri yazdır"], ["Garanti", "İşçilik ve malzeme garantisi", "Süreyi ve kapsamı yazdır"]] },
   "teklifte-odeme-kosullari": { caption: "40.000 TL'lik işte örnek ödeme planı", head: ["Aşama", "Pay", "Tutar"], rows: [["Avans", "%30", "12.000 TL"], ["Teslimde", "%70", "28.000 TL"], ["Toplam", "%100", "40.000 TL"]] },
   "pazarlikta-ne-kadar-indirim": { caption: "20.000 TL maliyette indirim alanı", head: ["Fiyat", "Marj", "Tutar"], rows: [["Hedef fiyat", "%30", "28.571 TL"], ["Minimum fiyat", "%20", "25.000 TL"], ["İndirim alanı", "", "yaklaşık 3.571 TL"]] },
   "usta-yaklasik-fiyat-nasil-alinir": { caption: "İlanda yer alması gereken bilgiler", head: ["Bilgi", "Neden önemli"], rows: [["Alan, adet veya metraj", "Ustanın malzeme ve süre hesabının temelidir."], ["Malzemeyi kimin alacağı", "Fiyatların aynı kapsamda karşılaştırılmasını sağlar."], ["İstenen tarih", "İş takvimi ve işçilik planını etkiler."], ["Fotoğraf", "Keşfe gerek kalmadan daha net teklif almana yardımcı olur."]] },
@@ -89,9 +96,40 @@ export const guideFaqs: Record<string, readonly (readonly [string, string])[]> =
     ["Fiyatı düşürmeden uzlaşmak mümkün mü?", "Kapsamı daraltmak veya ödeme koşulunu değiştirmek, tutarı düşürmeden uzlaşmayı kolaylaştırabilir."],
     ["Alt sınırın altına inmek mantıklı mı?", "Yalnızca bilinçli bir iş kararıysa. Kâr tutarının ve marjın ne kadar düşeceğini önceden hesapla."],
   ],
+  "usta-secerken-nelere-dikkat-edilmeli": [
+    ["Doğrulanmış usta rozeti ne anlama gelir?", "Ustanın kimlik ve vergi belgesinin ekibimiz tarafından kontrol edildiğini gösterir. İşin kalitesini garanti etmez; teklifi ve yorumları yine de incele."],
+    ["Yorumu olmayan ustayı seçmek riskli mi?", "Yorum olmaması tek başına kötü işaret değildir, usta yeni olabilir. Bu durumda keşif, yazılı kapsam ve aşamalı ödeme daha önemli olur."],
+    ["Kimler yorum yazabilir?", "Yalnızca işi tamamlanan müşteri. Yorum, tamamlanmış bir talebe bağlı olarak yazılır."],
+    ["Keşif ücretli mi olmalı?", "Bu ustaya göre değişir. Keşif için ücret istenip istenmediğini baştan sor ve cevabı yazılı al."],
+  ],
+  "teklifler-nasil-karsilastirilir": [
+    ["Teklifler arasında büyük fark varsa ne yapmalıyım?", "Önce farkın kapsamdan mı fiyattan mı geldiğine bak. Malzeme, marka, miktar ve hariç işleri karşılaştırıp eksik kalemi ustaya yazdır."],
+    ["En düşük teklifi seçmek doğru mu?", "Kapsam aynıysa düşük teklif mantıklı olabilir. Kapsam farklıysa kıyas geçersizdir. Önce kapsamı eşitle, sonra tutara, tarihe ve profile bak."],
+    ["Teklifi yazılı almak şart mı?", "Yazılı olması gerekir demiyoruz ama yazılı teklif, ne konuşulduğunu gösteren tek kayıttır. Mesajla bile olsa kapsamı ve tutarı yazdır."],
+    ["Ustalara farklı bilgi verirsem ne olur?", "Teklifler farklı varsayımlarla gelir ve kıyaslanamaz. Ölçü, fotoğraf, malzeme ve tarih bilgisini bir kez yaz, aynı metni herkese ilet."],
+  ],
   "usta-yaklasik-fiyat-nasil-alinir": [
     ["Bir iş yaptırmadan önce ustalardan yaklaşık fiyat nereden alabilirim?", "KaçaYapayım'da işini tarif eden bir ilan verip bölgendeki ustalardan teklif alabilirsin. Teklifler aynı kapsamda gelirse karşılaştırması kolaylaşır."],
     ["Gelen yaklaşık fiyat bağlayıcı mı?", "Hayır. Kesin tutar, ustanın kapsamı görmesi ve yazılı teklifi göndermesiyle belli olur."],
+  ],
+};
+
+// Longer customer-facing body sections, rendered after the example table.
+export const guideBodies: Record<string, readonly { h: string; p: readonly string[] }[]> = {
+  "usta-secerken-nelere-dikkat-edilmeli": [
+    { h: "Önce profile bak", p: ["Teklife bakmadan ustanın profilini aç. Hizmet verdiği bölge, hangi işleri yaptığı ve kendini nasıl anlattığı ilk eleme için yeterlidir. Hizmet bölgende değilse ya da yaptığı işler seninkine uymuyorsa zaman kaybetme.", "Doğrulanmış usta rozeti, kimlik ve vergi belgesinin ekibimiz tarafından kontrol edildiğini gösterir. Rozeti yalnızca ekibimiz verir. İşin kalitesini garanti etmez, yalnızca ustanın kim olduğuna dair bir adımın geçildiğini söyler."] },
+    { h: "Yorumlara nasıl bakılır?", p: ["KaçaYapayım'da yalnızca işi tamamlanan müşteri yorum yazabilir. Yani her yorumun arkasında bitmiş bir iş var. Yine de puandan çok içeriğe bak: iş zamanında bitmiş mi, usta sorulara cevap vermiş mi, sonradan ek kalem çıkmış mı?", "Hiç yorumu olmayan usta kötü demek değildir, yeni olabilir. Bu durumda yazılı kapsama ve keşfe daha çok yaslan."] },
+    { h: "Keşif ve yazılı kapsam", p: ["Fotoğrafla verilen fiyat yaklaşık fiyattır. Kesin tutar için usta işi yerinde görmeli. Keşiften sonra yazılı teklif iste. İçinde yapılacak işler, malzemenin markası ve kimin alacağı, hariç tutulan işler, başlangıç ve bitiş tarihi olsun.", "Usta bunu yazmaya isteksizse bunu bir işaret say. Konuşulan her şeyin yazıya geçmesi iki taraf için de kolaylıktır."] },
+    { h: "Ödeme planı", p: ["Ödemeyi işin aşamalarına böl. Avans istenmesi olağan olabilir ama tutarı ve ne için alındığı yazılı olmalı. Tamamını peşin vermekten kaçın, son ödemeyi işi kontrol ettikten sonra yap.", "Teklifte ödeme planı yoksa sor ve cevabı yazıya dök. Ayrıntılar için teklifte ödeme koşulları rehberine bak."] },
+    { h: "Garanti ve iş sonrası", p: ["İşten sonra sorun çıkarsa kime ulaşacağını baştan öğren. Garanti veriliyorsa neyi kapsadığını ve ne kadar sürdüğünü yazdır. Malzeme garantisi ile işçilik garantisi aynı şey olmayabilir, ikisini ayrı sor."] },
+  ],
+  "teklifler-nasil-karsilastirilir": [
+    { h: "Önce aynı çerçeveye getir", p: ["İki teklifi yan yana koyunca ilk bakılan şey rakamdır, ama rakam kapsamın sonucudur. Biri üç oda için, diğeri iki oda için fiyat vermişse bu iki rakam birbirine karşılaştırılamaz. Önce iki teklifin aynı işi anlattığından emin ol.", "En kolay yol, ustalara baştan aynı bilgiyi vermektir: ölçü, fotoğraf, yapılacak işler, malzeme beklentisi ve istenen tarih. Aynı soruya gelen cevaplar yan yana koymaya hazırdır."] },
+    { h: "Malzeme dahil mi, hariç mi?", p: ["Fark çoğunlukla burada çıkar. Bir usta malzemeyi fiyata katar, diğeri yalnızca işçilik yazar. İkisini toplam tutarla kıyaslarsan yanılırsın. Her teklifte malzemenin dahil olup olmadığını ve kimin alacağını işaretle.", "Dahil değilse malzemeyi kendin alacağın maliyeti de hesaba kat, ancak o zaman teklifler eşit olur."] },
+    { h: "Marka ve miktar", p: ["“Kaliteli boya” ya da “standart armatür” kıyaslanabilir bir ifade değildir. Marka, model, litre, adet ya da metre yazılı olmalı. Aynı iş için bir teklif ikinci sınıf bir ürüne, diğeri üst seviye bir ürüne göre hazırlanmış olabilir.", "Miktar da önemlidir. Kaç kat boya yapılacağı ya da kaç metre boru çekileceği fiyatı doğrudan etkiler."] },
+    { h: "Süre ve ödeme koşulları", p: ["Başlangıç ve bitiş tarihini kıyasla. Daha ucuz ama iki hafta geç biten bir teklif, senin için daha pahalı olabilir. Gecikme olursa ne olacağını da sor.", "Ödeme koşulları da fiyatın parçasıdır. Biri yüksek avans isteyip diğeri işi bitirince ödeme alıyorsa, iki teklif aynı risk düzeyinde değildir. Ödemeyi aynı plana çevirip tutarı öyle kıyasla."] },
+    { h: "Hariç tutulanlar", p: ["Her teklifin altında bir “dahil değildir” bölümü ara. Moloz taşıma, yüzey onarımı, ek tesisat ya da temizlik hariç tutulmuş olabilir. Bunlar sonradan ek ücret olarak karşına çıkar.", "Bölüm yoksa sor ve cevabı yazdır."] },
+    { h: "Fark çoksa ustaya sor", p: ["Teklifler arasında büyük fark varsa nedenini ustaya sormaktan çekinme. İyi bir usta farkı açıklar, eksik kalemi ekler ve teklifini günceller. Cevap vermekten kaçınan ya da kapsamı yazmayan teklifi eleyebilirsin."] },
   ],
 };
 
@@ -101,7 +139,7 @@ export const guideTradeSlugs = (slug: string): string[] =>
 // Root template appends " | KaçaYapayım", so raw titles stay at 47 characters or fewer.
 export const guideMetaTitles: Record<string, string> = { "pazarlikta-ne-kadar-indirim": "Pazarlıkta ne kadar indirim yapılabilir?" };
 
-export const siteContentModified = "2026-11-28";
+export const siteContentModified = "2026-11-29";
 
 // Answer-first blocks: 2-3 sentence direct answer with the key number, stated assumptions and a short summary.
 // Every figure comes from the guide's own example data above.
@@ -152,6 +190,16 @@ export const guideLeads: Record<string, GuideLead> = {
     assumptions: "Maliyet 20.000 TL, hedef marj %30, minimum marj %20 kabul edildi. Vergiler hariçtir.",
     summary: ["Önce minimum kabul marjını belirle.", "İstenen indirim 3.571 TL'yi aşıyorsa kapsamı veya ödemeyi konuş.", "İndirim sonrası kâr tutarını da gör."],
   },
+  "usta-secerken-nelere-dikkat-edilmeli": {
+    direct: "Usta seçerken profile, tamamlanmış işlerden gelen yorumlara, yazılı kapsama ve ödeme planına bak. Fiyat tek başına iyi bir ölçüt değildir. Kesin teklifi keşiften sonra yazılı al.",
+    assumptions: "Bu yazıda fiyat rakamı yoktur; yöntem genel bir kontrol listesidir. Doğrulanmış usta rozeti kalite garantisi değildir.",
+    summary: ["Profil, yorum, yazılı kapsam ve ödeme planına birlikte bak.", "Rozet kimlik ve vergi belgesinin kontrol edildiğini gösterir, kaliteyi garanti etmez.", "Ödemeyi aşamalara böl, son ödemeyi işi kontrol ettikten sonra yap."],
+  },
+  "teklifler-nasil-karsilastirilir": {
+    direct: "Teklifleri önce aynı kapsama getir: aynı iş, aynı malzeme ve miktar, aynı tarih ve aynı ödeme koşulu. Toplam tutara ancak bundan sonra bak. Fark çıkarsa nedenini ustaya sor.",
+    assumptions: "Örnekteki rakamlar yöntemi göstermek içindir, piyasa fiyatı değildir. Vergiler hariçtir.",
+    summary: ["Kapsam farklıysa rakam kıyaslanamaz.", "Malzeme dahil mi, marka ve miktar ne, bunları yan yana yaz.", "Hariç işleri, tarihi ve ödeme koşulunu da karşılaştır."],
+  },
   "usta-yaklasik-fiyat-nasil-alinir": {
     direct: "Karşılaştırılabilir fiyat için aynı kapsamı, aynı malzeme varsayımını ve aynı tarihi birkaç ustaya ilet. KaçaYapayım'da iş ilanı verip gelen teklifleri kalem kalem karşılaştırabilirsin; yaklaşık fiyat bağlayıcı değildir.",
     assumptions: "Örnek bir iş tarifi içindir; rakam içermez. Kesin tutar ustanın kapsamı görmesi ve yazılı teklifiyle belli olur.",
@@ -183,6 +231,8 @@ export const guideMetaDescriptions: Record<string, string> = {
   "elektrik-isi-nasil-fiyatlandirilir": "Elektrik işi nasıl fiyatlandırılır? Kablo, priz, sigorta, işçilik ve yol kalemlerini ayrı hesapla; örnek maliyet tablosu ve keşif listesi.",
   "teklifte-odeme-kosullari": "Teklifte ödeme koşulları nasıl yazılır? Avans, ara ödeme ve teslim ödemesini tutar ve aşamayla belirt; örnek plan ve kontrol maddeleri.",
   "pazarlikta-ne-kadar-indirim": "Pazarlıkta ne kadar indirim yapılabilir? Minimum kabul marjından alt fiyatı hesapla, indirim alanını gör ve alternatif uzlaşma yollarını öğren.",
+  "usta-secerken-nelere-dikkat-edilmeli": "Usta seçerken nelere dikkat edilmeli? Profil, doğrulanmış usta rozeti, yorumlar, yazılı kapsam, ödeme planı ve garanti için kontrol listesi.",
+  "teklifler-nasil-karsilastirilir": "Teklifler nasıl karşılaştırılır? Kapsam, malzeme, marka, süre ve ödeme koşulunu eşitleyerek ustaların tekliflerini adil biçimde kıyasla.",
   "usta-yaklasik-fiyat-nasil-alinir": "Ustalardan yaklaşık fiyat nasıl alınır? İşi ölçü ve fotoğrafla tarif et, aynı kapsamı birkaç ustaya gönder, teklifleri kalem kalem karşılaştır.",
 };
 
@@ -197,7 +247,9 @@ export const guideRelatedSlugs: Record<string, readonly string[]> = {
   "elektrik-isi-nasil-fiyatlandirilir": ["is-maliyeti-nasil-hesaplanir", "iscilik-maliyeti-nasil-hesaplanir", "teklif-fiyati-nasil-belirlenir"],
   "teklifte-odeme-kosullari": ["teklif-fiyati-nasil-belirlenir", "pazarlikta-ne-kadar-indirim", "usta-yaklasik-fiyat-nasil-alinir"],
   "pazarlikta-ne-kadar-indirim": ["kar-marji-nasil-hesaplanir", "teklif-fiyati-nasil-belirlenir", "teklifte-odeme-kosullari"],
-  "usta-yaklasik-fiyat-nasil-alinir": ["teklif-fiyati-nasil-belirlenir", "teklifte-odeme-kosullari", "pazarlikta-ne-kadar-indirim"],
+  "usta-yaklasik-fiyat-nasil-alinir": ["usta-secerken-nelere-dikkat-edilmeli", "teklifler-nasil-karsilastirilir", "teklifte-odeme-kosullari"],
+  "usta-secerken-nelere-dikkat-edilmeli": ["teklifler-nasil-karsilastirilir", "usta-yaklasik-fiyat-nasil-alinir", "teklifte-odeme-kosullari"],
+  "teklifler-nasil-karsilastirilir": ["usta-secerken-nelere-dikkat-edilmeli", "usta-yaklasik-fiyat-nasil-alinir", "teklifte-odeme-kosullari"],
 };
 
 // "Kâr marjı hesaplama" step list shared by the guide and the calculator page. Every number follows from 20.000 TL cost and 28.600 TL price.

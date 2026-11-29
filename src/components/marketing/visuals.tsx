@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, PaintRoller, PlugZap, Wrench, Wind } from "lucide-react";
+import { ArrowUpRight, Flame, Hammer, PaintRoller, PlugZap, Wrench, Wind } from "lucide-react";
 import { professions } from "@/lib/marketing/content";
 
 export const professionVisuals: Record<string, { image: string; alt: string; icon: typeof Wrench; detail: string }> = {
@@ -8,6 +8,8 @@ export const professionVisuals: Record<string, { image: string; alt: string; ico
   elektrikci: { image: "electrician", alt: "Kapalı bir sigorta panosunu etiketleyen elektrikçinin elleri; temsili görsel", icon: PlugZap, detail: "Kablo, priz, sigorta, iş günü" },
   tesisatci: { image: "plumber", alt: "Mutfak dolabının içinde lavabo sifonunu takan eller; temsili görsel", icon: Wrench, detail: "Boru, bağlantı, montaj, yol" },
   klimaci: { image: "hvac", alt: "Balkon kapısının yanında split klimanın filtresini çıkaran teknisyen; temsili görsel", icon: Wind, detail: "Bakır boru, montaj, sarf, işçilik" },
+  kombici: { image: "kombi", alt: "Kapıyı açan ev sahibine selam veren, alet çantalı teknisyen; temsili görsel", icon: Flame, detail: "Parça, işçilik, servis, yol" },
+  tadilatci: { image: "tadilat", alt: "Banyo duvarına fayans döşeyen usta; temsili görsel", icon: Hammer, detail: "Yıkım, malzeme, işçilik, moloz" },
 };
 
 export function ProfessionCards({ spacious = false }: { spacious?: boolean }) {

@@ -28,12 +28,12 @@ export const siteName = "KaçaYapayım";
 export const brandAlternateNames = ["Kaça Yapayım", "Kaca Yapayim", "kacayapayim.com"];
 export const siteSummary = "KaçaYapayım (Kaça Yapayım), Türkiye'de usta bulmayı ve ustaların maliyete dayalı teklif hazırlamasını kolaylaştıran bir platformdur.";
 
-export type OgImageKey = "hero" | "painter" | "electrician" | "plumber" | "hvac" | "tadilat" | "teklif" | "randevu";
+export type OgImageKey = "hero" | "painter" | "electrician" | "plumber" | "hvac" | "kombi" | "tadilat" | "teklif" | "randevu";
 type MetaOptions = { type?: "website" | "article"; publishedTime?: string; modifiedTime?: string; image?: OgImageKey };
 
 // Default photo per section so every page gets a relevant OG image without each page choosing one.
 const ogImageByPath: [string, OgImageKey][] = [
-  ["/meslekler/boyaci", "painter"], ["/meslekler/elektrikci", "electrician"], ["/meslekler/tesisatci", "plumber"], ["/meslekler/klimaci", "hvac"],
+  ["/meslekler/boyaci", "painter"], ["/meslekler/elektrikci", "electrician"], ["/meslekler/tesisatci", "plumber"], ["/meslekler/klimaci", "hvac"], ["/meslekler/kombici", "kombi"], ["/meslekler/tadilatci", "tadilat"],
   ["/usta-bul", "randevu"], ["/ustalar-icin", "teklif"], ["/guvenli-hizmet", "randevu"], ["/nasil-calisir", "hero"], ["/hesaplama-araclari", "teklif"], ["/rehber", "tadilat"],
 ];
 

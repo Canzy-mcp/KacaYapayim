@@ -6,7 +6,7 @@ import { trades } from "@/lib/marketing/trades";
 import { Band, Display, EdCrumbs, Eyebrow, body, h2, muted, proseLink, pillOutline } from "@/lib/marketing/editorial";
 
 const title = "Meslekler: Usta Bul ve Fiyat Hesapla";
-const description = "Boyacı, elektrikçi, tesisatçı ve klimacı için usta bul, iş ilanı ver ve maliyete dayalı teklif hesabını gör.";
+const description = "Boyacı, elektrikçi, tesisatçı, klimacı, kombici ve tadilatçı için usta bul, iş ilanı ver ve maliyete dayalı teklif hesabını gör.";
 export const metadata = siteMetadata(title, description, "/meslekler");
 
 export default function Page() {

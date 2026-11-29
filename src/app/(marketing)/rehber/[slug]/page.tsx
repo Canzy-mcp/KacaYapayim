@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { guides, guideChecks } from "@/lib/marketing/content";
 import { calculators } from "@/lib/marketing/calculators";
-import { formatDateTr, guideMetaTitles, guideDates, guideFaqs, guideGroups, guideLeads, guideMetaDescriptions, guideRelatedSlugs, karMarjiSecondExample, karMarjiSteps, guideTables, guideTradeSlugs, marjGuideSlugs, marjMarkupTable, sourcesFor } from "@/lib/marketing/guides-data";
+import { formatDateTr, guideMetaTitles, guideDates, guideFaqs, guideGroups, guideBodies, guideLeads, guideMetaDescriptions, guideRelatedSlugs, karMarjiSecondExample, karMarjiSteps, guideTables, guideTradeSlugs, marjGuideSlugs, marjMarkupTable, sourcesFor } from "@/lib/marketing/guides-data";
 import { breadcrumbNode, faqNode, graph, JsonLd, ogImageUrl, organizationId, siteMetadata, siteOrigin, siteSummary, webPageNode, websiteId } from "@/lib/marketing/seo";
 import { tradeBySlug } from "@/lib/marketing/trades";
 import { Band, Byline, Callout, Display, EdCrumbs, Eyebrow, FaqList, Photo, Related, SourceList, Summary, Table, body, h2, imageNode, muted, pill, pillOutline, proseLink, type RelatedItem } from "@/lib/marketing/editorial";
@@ -23,7 +23,7 @@ export default async function Page({ params }: Props) {
   const calc = calculators.find(c => g.related === `/hesaplama-araclari/${c.slug}`);
   const trade = tradeBySlug(guideTradeSlugs(g.slug)[0]);
   const photo = ["boyaci-teklifi-nasil-hazirlanir", "elektrik-isi-nasil-fiyatlandirilir"].includes(g.slug) && trade ? { src: `/images/marketing/${trade.image}.webp`, alt: trade.imageAlt, caption: "Temsili görsel" } : null;
-  const isCustomer = g.slug === "usta-yaklasik-fiyat-nasil-alinir";
+  const isCustomer = (guideGroups.find(x => x.id === "usta-secimi")!.slugs as readonly string[]).includes(g.slug); const bodies = guideBodies[g.slug];
   const isMarj = (marjGuideSlugs as readonly string[]).includes(g.slug);
   const crumbs = [{ name: "Ana Sayfa", path: "/" }, { name: "Rehber", path: "/rehber" }, { name: g.title, path }];
   const related: RelatedItem[] = [
@@ -50,8 +50,8 @@ export default async function Page({ params }: Props) {
       </div>
     </Band>
     <Band tone="gray" narrow>
-      <h2 className={h2}>Formül</h2><p className={`mt-4 ${body} font-medium`}>{g.formula}</p>
-      <h2 className={`${h2} mt-14`}>Çalışılmış örnek</h2><p className={`mt-4 ${body}`}>{g.example}</p>
+      <h2 className={h2}>{isCustomer ? "Kısa kural" : "Formül"}</h2><p className={`mt-4 ${body} font-medium`}>{g.formula}</p>
+      <h2 className={`${h2} mt-14`}>{isCustomer ? "Örnek" : "Çalışılmış örnek"}</h2><p className={`mt-4 ${body}`}>{g.example}</p>
       {table && <Table caption={table.caption} head={table.head} rows={table.rows} />}
       <Callout tone="note" title="Örnekteki varsayımlar"><p>{lead.assumptions}</p></Callout>
       {g.slug === "kar-marji-nasil-hesaplanir" && <>
@@ -69,7 +69,8 @@ export default async function Page({ params }: Props) {
         <p className={`mt-4 ${body}`}>{g.slug === "kar-marji-nasil-hesaplanir" ? <>Farkı ayrıntısıyla <Link href="/rehber/markup-ve-marj-farki" className={proseLink}>markup ve marj rehberinde</Link> oku.</> : <>Marjın nasıl çıkarıldığını <Link href="/rehber/kar-marji-nasil-hesaplanir" className={proseLink}>kâr marjı nasıl hesaplanır rehberinde</Link> adım adım gör.</>}</p>
       </>}
     </Band>
-    <Band narrow>
+    {bodies && <Band narrow>{bodies.map((b, i) => <section key={b.h} className={i ? "mt-12" : ""}><h2 className={h2}>{b.h}</h2>{b.p.map(t => <p key={t} className={`mt-4 ${body}`}>{t}</p>)}</section>)}</Band>}
+    <Band narrow tone={bodies ? "gray" : "white"}>
       <h2 className={h2}>Uygulamada neye dikkat etmeli?</h2><p className={`mt-4 ${body}`}>{g.detail}</p>
       <h2 className={`${h2} mt-14`}>{checks.heading}</h2>
       <ul className="mt-5 grid gap-3">{checks.items.map(item => <li key={item} className="flex gap-3 border-t border-line-strong pt-4 leading-[1.6]"><span aria-hidden="true" className="mt-1 grid size-5 shrink-0 place-items-center rounded-full bg-primary-soft text-xs font-bold text-primary">✓</span><span className="min-w-0">{item}</span></li>)}</ul>

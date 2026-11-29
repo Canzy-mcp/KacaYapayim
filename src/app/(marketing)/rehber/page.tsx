@@ -5,7 +5,7 @@ import { breadcrumbNode, graph, JsonLd, siteMetadata, siteOrigin, siteSummary, w
 import { Band, Display, EdCrumbs, Eyebrow, body, h2, muted } from "@/lib/marketing/editorial";
 
 const title = "Fiyatlandırma ve Teklif Rehberi";
-const description = "Kâr marjı, iş maliyeti, işçilik, teklif fiyatı ve ustalardan fiyat alma için formüllü, örnekli rehberler.";
+const description = "Kâr marjı, iş maliyeti ve teklif fiyatı hesabı; usta seçimi ve tekliflerin karşılaştırılması için örnekli rehberler.";
 export const metadata = siteMetadata(title, description, "/rehber");
 
 export default function Page() {

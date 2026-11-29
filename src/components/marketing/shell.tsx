@@ -4,6 +4,7 @@ import { professionRequestHref, supportEmail, supportHref } from "@/lib/marketin
 import { CookieSettingsButton } from "@/components/marketing/cookie-settings-button";
 import { type NavGroup, type NavLink } from "@/components/marketing/mobile-navigation";
 import { IslandNav } from "@/components/marketing/island-nav";
+import { trades } from "@/lib/marketing/trades";
 
 const mainLinks: readonly NavLink[] = [["Usta bul", "/usta-bul"], ["Nasıl çalışır", "/nasil-calisir"], ["Hizmetler", "/meslekler"], ["Rehber", "/rehber"]];
 const professionalGroup: NavGroup = { label: "Ustalar için", href: "/ustalar-icin", links: [["Özellikler", "/ozellikler"], ["Fiyatlandırma", "/fiyatlandirma"], ["Hesaplama araçları", "/hesaplama-araclari"]] };
@@ -15,7 +16,9 @@ export function MarketingHeader() {
 const footerGroups: { title: string; links: readonly NavLink[] }[] = [
   { title: "Müşteriler", links: [["Usta bul", "/usta-bul"], ["İş ilanı ver", "/talepler/yeni"], ["Nasıl çalışır", "/nasil-calisir"], ["Güvenli hizmet", "/guvenli-hizmet"]] },
   { title: "Ustalar", links: [["Ustalar için", "/ustalar-icin"], ["Özellikler", "/ozellikler"], ["Fiyatlandırma", "/fiyatlandirma"], ["Hesaplama araçları", "/hesaplama-araclari"], ["Kâr marjı hesaplama", "/hesaplama-araclari/kar-marji"]] },
-  { title: "Kaynaklar", links: [["Rehber", "/rehber"], ["Meslekler", "/meslekler"], ["Metodoloji", "/metodoloji"], ["Yayın politikası", "/yayin-politikasi"]] },
+  { title: "Meslekler", links: [...trades.map((t): NavLink => [t.name, `/meslekler/${t.slug}`]), ["Tüm meslekler", "/meslekler"]] },
+  { title: "Rehberler", links: [["Usta seçerken nelere dikkat edilmeli?", "/rehber/usta-secerken-nelere-dikkat-edilmeli"], ["Teklifler nasıl karşılaştırılır?", "/rehber/teklifler-nasil-karsilastirilir"], ["Kâr marjı nasıl hesaplanır?", "/rehber/kar-marji-nasil-hesaplanir"], ["Teklif fiyatı nasıl belirlenir?", "/rehber/teklif-fiyati-nasil-belirlenir"], ["İş maliyeti nasıl hesaplanır?", "/rehber/is-maliyeti-nasil-hesaplanir"], ["Tüm rehberler", "/rehber"]] },
+  { title: "Kaynaklar", links: [["Metodoloji", "/metodoloji"], ["Yayın politikası", "/yayin-politikasi"]] },
   { title: "Şirket", links: [["Hakkımızda", "/hakkimizda"], ["İletişim", "/iletisim"], ["Gizlilik", "/gizlilik"], ["Kullanım koşulları", "/kullanim-kosullari"], ["Çerez politikası", "/cerez-politikasi"]] },
 ];
 

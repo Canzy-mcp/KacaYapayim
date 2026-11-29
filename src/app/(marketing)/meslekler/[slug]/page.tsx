@@ -87,12 +87,13 @@ export default async function Page({ params }: Props) {
 
     <Band tone="gray" narrow label="faq-title"><FaqList items={t.faqs} /></Band>
 
-    <Band>
+    {t.category !== "tadilat" && <Band>
       <aside className="grid min-w-0 items-center gap-8 sm:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
         <Photo src={tadilatImage.src} alt={tadilatImage.alt} caption="Temsili görsel" sizes="260px" />
         <div><h2 className={h2}>Tadilat işin de mi var?</h2><p className={`mt-3 ${body} ${muted}`}>Banyo, fayans ve genel tadilat için bölgendeki ustaları gör ya da işini tarif edip teklif al.</p><Link href={`/usta-bul?category=${tadilatImage.category}`} className={`${pillOutline} mt-6`}>Tadilat ustası bul</Link></div>
-      </aside>
-      <p className={`mt-12 text-sm ${muted}`}>Diğer meslekler: {trades.filter(o => o.slug !== t.slug).map((o, i) => <span key={o.slug}>{i > 0 && ", "}<Link href={`/meslekler/${o.slug}`} className="underline underline-offset-4">{o.name}</Link></span>)}</p>
+      </aside></Band>}
+    <Band>
+      <p className={`text-sm ${muted}`}>Diğer meslekler: {trades.filter(o => o.slug !== t.slug).map((o, i) => <span key={o.slug}>{i > 0 && ", "}<Link href={`/meslekler/${o.slug}`} className="underline underline-offset-4">{o.name}</Link></span>)}</p>
     </Band>
   </>;
 }

@@ -55,6 +55,7 @@ export default function Page() {
       </div>
       <div className="mt-12"><Steps items={after} /></div>
       <p className="mt-8"><Link href="/guvenli-hizmet" className={textLink}>Adres paylaşımı ve değerlendirme kuralları</Link></p>
+      <p className="mt-3">Teklif almadan önce <Link href="/rehber/usta-secerken-nelere-dikkat-edilmeli" className={textLink}>usta seçerken nelere dikkat edilmeli</Link> ve <Link href="/rehber/teklifler-nasil-karsilastirilir" className={textLink}>teklifler nasıl karşılaştırılır</Link> rehberlerine göz at.</p>
     </Band>
 
     <Band tone="gray" label="faq-title"><Faq items={faqs} /></Band>

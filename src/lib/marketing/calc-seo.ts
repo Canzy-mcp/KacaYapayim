@@ -8,16 +8,18 @@ export const calcSeo: Record<string, CalcSeo> = {
   "kar-marji": {
     metaTitle: "Kâr Marjı Hesaplama Aracı", h1: "Kâr marjı hesaplama",
     metaDescription: "Kâr marjı hesaplama: maliyetini ve hedef marjını gir, satış fiyatını gör. Formül, örnek hesap, marj ve markup farkı.",
-    answer: "Kâr marjı, kârın satış fiyatına oranıdır. Maliyetini ve hedef marjını girince aracın hesapladığı satış fiyatı, maliyeti (1 − marj) değerine bölerek bulunur.",
+    answer: "Kâr marjı hesaplama, kârın satış fiyatına oranını bulmaktır. Maliyetini ve hedef marjını girince aracın hesapladığı satış fiyatı, maliyeti (1 − marj) değerine bölerek bulunur.",
     formula: "Kâr marjı = (satış fiyatı − maliyet) ÷ satış fiyatı × 100. Hedef fiyat = maliyet ÷ (1 − hedef marj / 100).",
-    example: "20.000 TL maliyet ve %30 hedef marj için fiyat 20.000 ÷ 0,70 = 28.571,43 TL olur. Uygulama bunu yüz TL yukarı yuvarlayıp 28.600 TL gösterir; gerçekleşen marj yaklaşık %30,07'dir.",
+    example: "20.000 TL maliyet ve %30 hedef marj için fiyat 20.000 ÷ 0,70 = 28.571,43 TL olur. Uygulama bunu yüz TL yukarı yuvarlayıp 28.600 TL gösterir; gerçekleşen marj yaklaşık %30,07'dir. Yuvarlamasız örnek: 10.000 TL maliyet ve %30 marj için fiyat 10.000 ÷ 0,70 = 14.285,71 TL, kâr 4.285,71 TL olur.",
     faqs: [
       ["Kâr marjı nasıl hesaplanır?", "Satış fiyatından maliyeti çıkar, kalanı satış fiyatına böl, 100 ile çarp. 28.600 TL satış ve 20.000 TL maliyette marj yaklaşık %30,07'dir."],
       ["Marj ile markup farkı nedir?", "Markup kârı maliyete, marj satış fiyatına böler. Maliyete %30 eklemek %23,08 marj verir; %30 marj için maliyeti 0,70'e bölmek gerekir."],
       ["Hedef marja göre fiyat nasıl bulunur?", "Maliyeti 1 eksi marj oranına böl. %25 marj ve 30.000 TL maliyet için 40.000 TL çıkar."],
       ["Bu araç piyasa fiyatı verir mi?", "Hayır. Sonuç yalnızca senin girdiğin maliyete ve hedef marja dayanır."],
+      ["Kâr marjı ile kâr oranı (markup) farkı nedir?", "Kâr marjı kârı satış fiyatına, markup kârı maliyete böler. 10.000 TL maliyetli iş 14.285,71 TL'ye satılırsa kâr 4.285,71 TL'dir; marj %30, markup yaklaşık %42,86 olur."],
+      ["Yüzde 30 kâr marjı için maliyete ne kadar eklenir?", "Maliyeti 0,70'e böl. 10.000 TL maliyet için fiyat 14.285,71 TL, yani maliyetin üstüne 4.285,71 TL (yaklaşık %42,86) eklenir. Maliyete yalnızca %30 eklemek %23,08 marj verir."],
     ],
-    guides: ["kar-marji-nasil-hesaplanir", "markup-ve-marj-farki", "teklif-fiyati-nasil-belirlenir"], trades: ["boyaci", "elektrikci", "tesisatci", "klimaci"],
+    guides: ["kar-marji-nasil-hesaplanir", "markup-ve-marj-farki", "teklif-fiyati-nasil-belirlenir"], trades: ["boyaci", "elektrikci", "tesisatci", "klimaci", "kombici", "tadilatci"],
   },
   "teklif-fiyati": {
     metaTitle: "Teklif Fiyatı Hesaplama Aracı", h1: "Teklif fiyatı hesaplama",

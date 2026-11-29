@@ -253,7 +253,7 @@ body:has(.ky-mobile-panel:not([hidden])) { overflow: hidden; }
 
 /* Footer: dense directory on the gray band */
 .ky-footer { background: var(--color-surface); border-top: 1px solid var(--color-line); color: var(--color-muted); padding-block: 56px 32px; font-size: 14px; line-height: 1.55; }
-.ky-footer-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 32px; }
+.ky-footer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 32px; }
 .ky-footer-brand { grid-column: 1 / -1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding-bottom: 20px; margin-bottom: 12px; border-bottom: 1px solid var(--color-line); }
 .ky-footer-brand .brand-wordmark { color: var(--color-ink); }
 .ky-footer-brand p { margin: 0; flex: 1 1 280px; max-width: 56ch; font-size: 14px; }

@@ -8,7 +8,7 @@ export const runtime = "nodejs";
 
 const photos: Record<string, string> = {
   hero: "hero-kesif", painter: "painter", electrician: "electrician", plumber: "plumber",
-  hvac: "hvac", tadilat: "tadilat", teklif: "usta-teklif", randevu: "musteri-randevu",
+  hvac: "hvac", kombi: "kombi", tadilat: "tadilat", teklif: "usta-teklif", randevu: "musteri-randevu",
 };
 const photoCache = new Map<string, string>();
 
