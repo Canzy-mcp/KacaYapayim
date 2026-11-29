@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Image from "next/image";
 import { ArrowLeft, CalendarDays, ClipboardCheck, MessageCircle } from "lucide-react";
 import { marketOfferLabels, marketStateLabels, validMarketId, type MarketAction, type MarketDetail, type MarketMessage } from "@kacayapayim/core/marketplace";
 import { appointmentBounds } from "@/lib/marketplace/appointment";
-import { marketDirectory, marketPage, marketRead, requireMarketViewer } from "@/lib/marketplace/service";
+import { removeRequestPhoto } from "@/app/actions/request-photos";
+import { marketDirectory, marketPage, marketRead, marketRequestPhotos, requireMarketViewer } from "@/lib/marketplace/service";
 import { MarketForm } from "@/components/marketplace/form";
 import { RefreshMarketDetail } from "@/components/marketplace/refresh";
 import { RequestTimeline } from "@/components/marketplace/timeline";
@@ -160,12 +162,13 @@ function MessageSection({ detail, messages, page }: { detail: MarketDetail; mess
   </section>;
 }
 
-export default async function MarketRequestDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ mesaj?: string }> }) {
+export default async function MarketRequestDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ mesaj?: string; foto?: string }> }) {
   const { id } = await params;
   if (!validMarketId(id)) notFound();
-  const page = marketPage((await searchParams).mesaj);
+  const query = await searchParams;
+  const page = marketPage(query.mesaj);
   await requireMarketViewer(`/talepler/${id}${page > 1 ? `?mesaj=${page}` : ""}`);
-  const [detail, directory] = await Promise.all([marketRead("detail", 1, id), marketDirectory()]);
+  const [detail, directory, photos] = await Promise.all([marketRead("detail", 1, id), marketDirectory(), marketRequestPhotos(id)]);
   if (!detail) notFound();
   const messages = await marketRead("thread", page, id);
   const req = detail.request;
@@ -187,6 +190,11 @@ export default async function MarketRequestDetailPage({ params, searchParams }: 
             {req.budget != null && <span>Bütçe · {money.format(req.budget)}</span>}
           </div>
           <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-ink-2">{req.description}</p>
+          {query.foto === "hata" && detail.is_customer && <p role="alert" className="mt-3 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger-ink">Bazı fotoğraflar yüklenemedi. İlanı düzenleyerek tekrar ekleyebilirsin.</p>}
+          {photos.length > 0 && <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">{photos.map((photo, index) => <li key={photo} className="grid gap-1">
+            <a href={`/api/talep-foto/${photo}`} target="_blank" rel="noreferrer"><Image src={`/api/talep-foto/${photo}`} alt={`İş fotoğrafı ${index + 1}`} unoptimized width={240} height={180} loading="lazy" sizes="(min-width: 640px) 180px, 45vw" className="aspect-[4/3] w-full rounded-lg object-cover" /></a>
+            {detail.is_customer && !["completed", "cancelled"].includes(req.state) && <form action={removeRequestPhoto}><input type="hidden" name="id" value={photo} /><input type="hidden" name="request" value={id} /><button type="submit" className="text-xs font-semibold text-danger-ink hover:underline">Fotoğrafı kaldır</button></form>}
+          </li>)}</ul>}
         </section>
         <OfferSection detail={detail} />
         <div id="mesajlar" className="scroll-mt-4"><MessageSection detail={detail} messages={messages} page={page} /></div>

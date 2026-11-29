@@ -270,6 +270,10 @@ export type Database = {
       market_portfolio_mine: { Args: Record<string, never>; Returns: unknown };
       market_portfolio_own: { Args: { p_id: string }; Returns: string | null };
       market_portfolio_public: { Args: { p_id: string }; Returns: string | null };
+      market_request_photo_add: { Args: { p_request: string; p_path: string }; Returns: string };
+      market_request_photo_remove: { Args: { p_id: string }; Returns: string | null };
+      market_request_photos: { Args: { p_request: string }; Returns: unknown };
+      market_request_photo_path: { Args: { p_id: string }; Returns: string | null };
       market_set_verified: { Args: { p_provider: string; p_verified: boolean }; Returns: undefined };
       market_admin_providers: { Args: { p_q?: string; p_page?: number }; Returns: unknown };
       get_my_archive_page:{Args:{p_table:string;p_cursor:string|null;p_cutoff:string};Returns:Array<{key:string;record:Record<string,unknown>}>};

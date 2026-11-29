@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { validMarketId } from "@kacayapayim/core/marketplace";
-import { marketDirectory, marketRead, requireMarketViewer } from "@/lib/marketplace/service";
+import { marketDirectory, marketRead } from "@/lib/marketplace/service";
+import { getViewer } from "@/lib/viewer";
+import { requestReturnPath } from "@/lib/account/home";
 import { MarketEmpty, MarketHeading, panel, plainButton } from "@/components/marketplace/ui";
 import { RequestForm } from "@/components/marketplace/request-form";
 import { parseRequestPrefill, requestHref } from "@/lib/marketplace/prefill";
@@ -14,8 +16,10 @@ export default async function NewMarketRequestPage({ searchParams }: { searchPar
   if (params.usta !== undefined && usta === undefined) notFound();
   if (usta !== undefined && !validMarketId(usta)) notFound();
   const raw = parseRequestPrefill(params, []);
-  await requireMarketViewer(requestHref({ usta, category: typeof params.category === "string" ? params.category : "", city: raw.city, district: raw.district, budget: raw.budget }));
-  const [directory, settings] = await Promise.all([marketDirectory(usta ? { id: usta } : {}), usta ? marketRead("provider") : null]);
+  // Guests may fill the form (the directory RPC is public); the draft is saved client-side and finished after registration. Creating a request still needs a session.
+  const viewer = await getViewer();
+  const next = requestReturnPath(requestHref({ usta, category: typeof params.category === "string" ? params.category : "", city: raw.city, district: raw.district, budget: raw.budget })) ?? "/talepler/yeni";
+  const [directory, settings] = await Promise.all([marketDirectory(usta ? { id: usta } : {}), usta && viewer ? marketRead("provider") : null]);
   if (!directory) notFound();
   const provider = usta ? directory.providers.find((entry) => entry.id.toLowerCase() === usta.toLowerCase()) : undefined;
   const ownProfile = provider && settings?.profile?.id === provider.id;
@@ -27,8 +31,8 @@ export default async function NewMarketRequestPage({ searchParams }: { searchPar
   </div>;
   return <div className="mx-auto max-w-2xl">
     <MarketHeading title={provider ? "Ustaya Çağrı Gönder" : "İş İlanı Ver"} description={provider ? `${provider.display_name} talebini inceleyip fiyat ve kapsam içeren teklif gönderebilir.` : "İşini tarif et. Hizmet bölgende çalışan ustalardan teklif al."}>
-      <Link href={provider ? `/usta-bul/${provider.id}` : "/talepler"} className={plainButton}>{provider ? "Usta profiline dön" : "Taleplerime dön"}</Link>
+      <Link href={provider ? `/usta-bul/${provider.id}` : viewer ? "/talepler" : "/usta-bul"} className={plainButton}>{provider ? "Usta profiline dön" : viewer ? "Taleplerime dön" : "Usta rehberi"}</Link>
     </MarketHeading>
-    <div className={panel}><RequestForm provider={provider} categories={directory.categories} prefill={parseRequestPrefill(params, directory.categories.map((item) => item.slug))} /></div>
+    <div className={panel}><RequestForm provider={provider} categories={directory.categories} prefill={parseRequestPrefill(params, directory.categories.map((item) => item.slug))} guest={viewer ? undefined : { next }} /></div>
   </div>;
 }

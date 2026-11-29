@@ -41,7 +41,16 @@ export async function GET(request: NextRequest) {
   if (code) {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL(next === "/reset-password" ? next : await signedInDestination(supabase, next, data.user), request.url), { headers: noCache });
+    if (!error) {
+      let user = data.user;
+      // Google sign-in: record the account type chosen on /register the way email signup does, only when none is stored yet.
+      const account = request.nextUrl.searchParams.get("account");
+      if ((account === "customer" || account === "provider") && user && !user.user_metadata.account_preference) {
+        const updated = await supabase.auth.updateUser({ data: { account_preference: account } });
+        if (updated.data.user) user = updated.data.user;
+      }
+      return NextResponse.redirect(new URL(next === "/reset-password" ? next : await signedInDestination(supabase, next, user), request.url), { headers: noCache });
+    }
   } else if (type && validTokenHash(tokenHash)) {
     // Token is consumed only by the POST from /auth/confirm: a GET must never sign anyone in (login CSRF, link scanners).
     const target = new URL("/auth/confirm", request.url);

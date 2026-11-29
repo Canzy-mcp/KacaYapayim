@@ -36,6 +36,8 @@ insert into public.subscriptions(business_id,plan_id,status,provider,provider_su
   select id,'pro','active','test','entry-'||id::text,now(),timestamptz '2126-01-01' from public.businesses
   where owner_id in ('91000000-0000-0000-0000-000000000002','91000000-0000-0000-0000-000000000003');
 insert into public.platform_admins(user_id) values ('91000000-0000-0000-0000-000000000005');
+-- Uploaded request photos (the app uploads them with the service role; authenticated users cannot write storage directly).
+insert into storage.objects(bucket_id,name) select 'business-assets','91000000-0000-0000-0000-000000000001/request/aaaaaaaa-0000-0000-0000-00000000000'||n||'.webp' from generate_series(1,6) n;
 insert into private.market_reports(id,reporter_id,reason,created_at)
   values ('91000000-0000-0000-0000-000000000099','91000000-0000-0000-0000-000000000005','Queue ordering fixture',now()-interval '1 day');
 
@@ -102,6 +104,41 @@ begin
   if public.market_read('favorite',provider) <> 'false'::jsonb then raise exception 'Favorite not removed'; end if;
   perform public.market_write('edit',payload||jsonb_build_object('id',listing,'title','Düzenlenmiş musluk ilanı'));
   if jsonb_array_length(public.market_read('own'))<>2 then raise exception 'Customer request list wrong'; end if;
+
+  -- Request photos: only the owner adds and removes, the owner and providers who can see the request read, max 5.
+  declare
+    photo uuid;
+    photo_path text;
+    extra text;
+  begin
+    photo_path := customer::text||'/request/aaaaaaaa-0000-0000-0000-000000000001.webp';
+    photo := public.market_request_photo_add(listing,photo_path);
+    for i in 2..5 loop
+      perform public.market_request_photo_add(listing,customer::text||'/request/aaaaaaaa-0000-0000-0000-00000000000'||i||'.webp');
+    end loop;
+    extra := customer::text||'/request/aaaaaaaa-0000-0000-0000-000000000006.webp';
+    denied := false;
+    begin perform public.market_request_photo_add(listing,extra); exception when others then denied := sqlerrm='MARKET_STALE'; end;
+    if not denied then raise exception 'Sixth request photo accepted'; end if;
+    denied := false;
+    begin perform public.market_request_photo_add(listing,customer::text||'/request/'||gen_random_uuid()::text||'.webp'); exception when others then denied := sqlerrm='MARKET_INVALID'; end;
+    if not denied then raise exception 'Photo without an uploaded file accepted'; end if;
+    if jsonb_array_length(public.market_request_photos(listing))<>5 or public.market_request_photo_path(photo) is distinct from photo_path
+      then raise exception 'Owner cannot read request photos'; end if;
+    perform set_config('request.jwt.claims',jsonb_build_object('sub',tradesperson,'role','authenticated','aal','aal1')::text,true);
+    if jsonb_array_length(public.market_request_photos(listing))<>5 or public.market_request_photo_path(photo) is distinct from photo_path
+      then raise exception 'Matching provider cannot read request photos'; end if;
+    denied := false;
+    begin perform public.market_request_photo_add(listing,extra); exception when others then denied := sqlerrm='MARKET_ACCESS'; end;
+    if not denied or public.market_request_photo_remove(photo) is not null then raise exception 'Provider changed request photos'; end if;
+    if jsonb_array_length(public.market_request_photos(listing))<>5 then raise exception 'Provider deleted a request photo'; end if;
+    perform set_config('request.jwt.claims',jsonb_build_object('sub',stranger,'role','authenticated','aal','aal1')::text,true);
+    if public.market_request_photos(listing)<>'[]'::jsonb or public.market_request_photo_path(photo) is not null
+      or public.market_request_photo_remove(photo) is not null then raise exception 'Request photos exposed to an unrelated user'; end if;
+    perform set_config('request.jwt.claims',jsonb_build_object('sub',customer,'role','authenticated','aal','aal1')::text,true);
+    if public.market_request_photo_remove(photo) is distinct from photo_path then raise exception 'Owner could not remove a request photo'; end if;
+    if jsonb_array_length(public.market_request_photos(listing))<>4 then raise exception 'Removed request photo still listed'; end if;
+  end;
 
   perform set_config('request.jwt.claims',jsonb_build_object('sub',stranger,'role','authenticated','aal','aal1')::text,true);
   if public.market_read('detail',listing) is not null or jsonb_array_length(public.market_read('thread',direct))<>0

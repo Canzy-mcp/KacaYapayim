@@ -94,7 +94,7 @@ export default async function Home() {
               <input id="home-district" name="district" type="text" placeholder="Kadıköy" maxLength={80} autoComplete="address-level2" className={field} /></div>
             <button type="submit" className={`${pillPrimary} col-span-2`}><Search size={18} aria-hidden="true" />Usta bul</button>
           </form>
-          <p className="mt-4 text-[15px] text-muted">Ne aradığından emin değil misin? <Link href="/talepler/yeni" className={textLink}>İş ilanı ver</Link>, teklifler sana gelsin.</p>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2"><Link href="/talepler/yeni" className={pillSecondary}>İş ilanı ver <ArrowRight size={17} aria-hidden="true" /></Link><span className="text-[15px] text-muted">Ne aradığından emin değil misin? Teklifler sana gelsin.</span></div>
           <p className="mt-2 text-[14px] text-muted">Usta mısın? <Link href="/ustalar-icin" className="font-semibold text-ink-2 underline decoration-line-strong underline-offset-4 hover:decoration-ink-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Tek seferlik 199 ₺ üyelikle profilini yayınla</Link></p>
           <ul className="mt-8 grid gap-2 border-t border-line-strong pt-6 text-[14px] font-medium text-ink-2 sm:flex sm:flex-wrap sm:gap-x-6">{["Müşteriler için ücretsiz", "Adresin yalnız seçtiğin ustaya", "Yorumlar tamamlanan işten"].map(t => <li key={t} className="flex items-center gap-2"><BadgeCheck size={17} className="text-success" aria-hidden="true" />{t}</li>)}</ul>
         </div>

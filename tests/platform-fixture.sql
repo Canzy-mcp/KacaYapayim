@@ -25,3 +25,7 @@ create function public.rls_auto_enable() returns event_trigger language plpgsql 
 create schema cron;
 create table cron.job(jobid bigint generated always as identity primary key,jobname text unique,schedule text,command text);
 create function cron.schedule(name text,expression text,statement text) returns bigint language sql as $$insert into cron.job(jobname,schedule,command) values(name,expression,statement) on conflict(jobname) do update set schedule=excluded.schedule,command=excluded.command returning jobid$$;
+
+-- Supabase Vault stand-in: only the view that verify_cron_secret reads.
+create schema vault;
+create table vault.decrypted_secrets(name text, decrypted_secret text);

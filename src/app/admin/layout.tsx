@@ -10,6 +10,7 @@ const sections = [
   ["/admin/analytics", "Ürün ölçümleri"],
   ["/admin/professions", "Meslek şablonları"],
   ["/admin/talepler", "Bildirimler"],
+  ["/admin/kurucu-ustalar", "Kurucu ustalar"],
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {

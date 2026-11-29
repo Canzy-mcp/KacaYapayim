@@ -9,6 +9,7 @@ import { marketError, validMarketId, type MarketAction } from "@kacayapayim/core
 import { BILLING_ENTRY_REQUIRED_MESSAGE, isEntryRequiredMessage } from "@/lib/billing/catalog";
 import { parseMarketForm } from "@/lib/marketplace/form-payload";
 import { dispatchNotices } from "@/lib/notifications/deliver";
+import { saveRequestPhotos } from "@/lib/marketplace/request-photos";
 
 export type MarketFormState = { error?: string; saved?: number; needsEntry?: boolean };
 
@@ -16,7 +17,8 @@ export async function marketAction(action: MarketAction, previous: MarketFormSta
   if (!isSupabaseConfigured()) return { error: "Hizmet platformu şu anda kullanılamıyor." };
   const parsed = parseMarketForm(action, form);
   if (!parsed.payload) return { error: parsed.error, saved: previous.saved };
-  const { data, error } = await (await createClient()).rpc("market_write", { p_action: action, p_payload: parsed.payload });
+  const client = await createClient();
+  const { data, error } = await client.rpc("market_write", { p_action: action, p_payload: parsed.payload });
   if (error) {
     if (isEntryRequiredMessage(error.message)) return { error: BILLING_ENTRY_REQUIRED_MESSAGE, saved: previous.saved, needsEntry: true };
     return { error: marketError(error.message), saved: previous.saved };
@@ -29,7 +31,9 @@ export async function marketAction(action: MarketAction, previous: MarketFormSta
   revalidatePath("/admin/talepler");
   if (action === "create" || action === "edit") {
     if (!validMarketId(data)) return { error: "Talep numarası alınamadı. Taleplerini kontrol et." };
-    redirect(`/talepler/${data}`);
+    // Photos come after the request exists; a failed photo never blocks the redirect, the detail page says so.
+    const failed = await saveRequestPhotos(client, data, form).catch(() => 1);
+    redirect(failed ? `/talepler/${data}?foto=hata` : `/talepler/${data}`);
   }
   if (["award", "start", "finish", "complete", "reopen", "cancel", "decline"].includes(action)) {
     revalidatePath("/jobs");

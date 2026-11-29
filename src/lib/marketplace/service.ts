@@ -31,3 +31,8 @@ export async function requireMarketViewer(path: string) {
   }
   return viewer;
 }
+
+export async function marketRequestPhotos(id: string) {
+  const { data, error } = await (await createClient()).rpc("market_request_photos", { p_request: id });
+  return error || !Array.isArray(data) ? [] : data as string[];
+}

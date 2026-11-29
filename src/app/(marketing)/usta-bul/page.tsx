@@ -32,7 +32,9 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
   const without = (...keys: (keyof DirectoryFilters)[]) => directoryHref({ ...filters, ...Object.fromEntries(keys.map((key) => [key, ""])) }, { compare });
   const valueLabel = (key: keyof DirectoryFilters) => key === "category" ? directory.categories.find((item) => item.slug === filters.category)?.name ?? filters.category : filters[key];
   const toggle = (id: string) => directoryHref(filters, { page, compare: compare.includes(id) ? compare.filter((item) => item !== id) : [...compare, id] });
-  const names = compare.flatMap((id) => providers.find((provider) => provider.id === id)?.display_name ?? []);
+  const missing = compare.filter((id) => !providers.some((provider) => provider.id === id));
+  const extra = await Promise.all(missing.map((id) => marketDirectory({ id }).then((found) => found?.providers[0]).catch(() => undefined)));
+  const names = compare.flatMap((id) => [...providers, ...extra].find((provider) => provider?.id === id)?.display_name ?? []);
   const request = requestHref({ category: filters.category, city: filters.city, district: filters.district });
   const places = !active.length && page === 1 ? await locationIndex() : null;
   const listUrl = `${siteOrigin}${directoryHref({}, { page })}`;
@@ -82,13 +84,16 @@ export default async function DirectoryPage({ searchParams }: { searchParams: Pr
         ) : <MarketEmpty photo>
           <MapPin className="mb-3 text-primary" aria-hidden="true" size={23} />
           <p className="text-lg font-semibold text-ink">{page > 1 ? "Bu sayfada profil bulunamadı." : active.length ? "Bu aramaya uyan bir usta bulunamadı." : "Henüz yayımlanmış usta profili yok."}</p>
-          {page === 1 && active.length > 0 && <p className="mt-2">Aramayı genişletebilir veya işini ilan olarak paylaşıp ustalardan teklif alabilirsin.</p>}
+          {page === 1 && (active.length > 0
+            ? <p className="mt-2">Aramayı genişletebilir veya işini ilan olarak paylaşıp ustalardan teklif alabilirsin.</p>
+            : <p className="mt-2">İşini anlat, bölgene katılan ustalar sana teklif versin.</p>)}
           <div className="mt-5 flex flex-wrap gap-2">
             {page === 1 && filters.district && <Link href={without("district")} className={plainButton}>İlçe filtresini kaldır</Link>}
             {page === 1 && active.length > 0 && <Link href={directoryHref({}, { compare })} className={plainButton}>Tüm filtreleri kaldır</Link>}
             {page > 1 && <Link href={pageUrl(1)} className={plainButton}>İlk sayfaya dön</Link>}
             <Link href={request} className={linkButton}>İş ilanı ver <ArrowRight aria-hidden="true" size={17} /></Link>
           </div>
+          {page === 1 && <p className="mt-4 text-sm"><Link href="/register?hesap=usta" className="font-semibold text-primary hover:underline">Usta mısın? Bu bölgenin ilk ustası ol</Link></p>}
         </MarketEmpty>}
         <MarketPagination page={page} more={directory.providers.length > 20} href={pageUrl} />
       </div>
