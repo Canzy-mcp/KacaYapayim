@@ -18,7 +18,7 @@ const env = {
 const business = "business-1";
 const token = "checkout-1";
 const payment = {
-  status: "success", paymentStatus: "SUCCESS", paidPrice: 199, price: 199, currency: "TRY",
+  status: "success", paymentStatus: "SUCCESS", paidPrice: 199, price: 199, currency: "TRY", fraudStatus: 1,
   basketId: entryBasketId(business), conversationId: entryBasketId(business), paymentId: 987654321, token,
 };
 const notice = {
@@ -107,11 +107,11 @@ test("the entry fee is a server constant of exactly 199 TL and the catalog agree
   assert.equal(member.monthly_price_kurus, ENTRY_FEE_KURUS);
 });
 
-test("checkout form verification rejects wrong status, amount, currency, basket and token", () => {
+test("checkout form verification rejects wrong status, fraud review, amount, currency, basket and token", () => {
   assert.equal(verifyEntryPayment(payment, token, business), "987654321");
   assert.equal(verifyEntryPayment({ ...payment, paidPrice: "199.00", price: "199.00" }, token, business), "987654321");
   for (const change of [
-    { status: "failure" }, { paymentStatus: "FAILURE" }, { paymentStatus: undefined }, { paidPrice: 198.99 }, { paidPrice: 1990 },
+    { status: "failure" }, { paymentStatus: "FAILURE" }, { paymentStatus: undefined }, { fraudStatus: 0 }, { fraudStatus: -1 }, { fraudStatus: undefined }, { paidPrice: 198.99 }, { paidPrice: 1990 },
     { price: 100 }, { paidPrice: "abc" }, { currency: "USD" }, { basketId: "entry-business-2" },
     { conversationId: "other" }, { token: "other-token" }, { paymentId: "x1" }, { paymentId: undefined },
   ]) assert.equal(verifyEntryPayment({ ...payment, ...change }, token, business), null, JSON.stringify(change));

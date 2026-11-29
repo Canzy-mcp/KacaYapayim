@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { supportEmail } from "./contact";
+import { ogSignature } from "./og-signature";
 
 const productionLike = process.env.DEPLOYMENT_ENV === "production" || process.env.VERCEL_ENV === "production";
 
@@ -38,7 +39,8 @@ const ogImageByPath: [string, OgImageKey][] = [
 
 export function ogImageUrl(title: string, description: string, path = "/", image?: OgImageKey) {
   const key = image ?? ogImageByPath.find(([prefix]) => path === prefix || path.startsWith(`${prefix}/`))?.[1] ?? "hero";
-  return `${siteOrigin}/api/og?${new URLSearchParams({ title, description, image: key }).toString()}`;
+  const sig = ogSignature(title, description);
+  return `${siteOrigin}/api/og?${new URLSearchParams({ title, description, image: key, ...(sig ? { sig } : {}) }).toString()}`;
 }
 
 export function siteMetadata(title: string, description: string, path: string, options: MetaOptions = {}): Metadata {

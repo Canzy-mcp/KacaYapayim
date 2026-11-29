@@ -439,19 +439,23 @@ a.ky-card { transition: border-color .15s, transform .15s; } a.ky-card:hover { b
 .ky-island .ky-nav-panel a { display: flex; height: auto; min-height: 40px; padding: 0 12px; color: var(--color-ink-2); border-radius: var(--radius-md); }
 .ky-island .ky-nav-panel a:hover { color: var(--color-ink); background: var(--color-neutral-soft); }
 .ky-island-actions { display: flex; align-items: center; gap: 4px; margin-left: 10px; }
-.ky-island-login { display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; }
+.ky-island-login { position: relative; display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 999px; font-size: 14px; font-weight: 600; color: #fff; white-space: nowrap; }
 .ky-island-login:hover { background: rgb(255 255 255 / .1); }
-.ky-island-cta { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 18px; border-radius: 999px; background: var(--color-tape); color: var(--color-ink); font-size: 14px; font-weight: 700; white-space: nowrap; transition: transform .35s var(--ease-spring), background-color .2s; }
+.ky-island-cta { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 18px; border-radius: 999px; background: var(--color-tape); color: var(--color-ink); font-size: 14px; font-weight: 700; white-space: nowrap; transition: transform .35s var(--ease-spring), background-color .2s; }
 .ky-island-cta:hover { background: var(--color-tape-hover); }
 .ky-island-cta:active { transform: scale(.94); }
-.ky-island-toggle { display: none; place-items: center; width: 40px; height: 40px; border-radius: 999px; color: #fff; cursor: pointer; transition: background-color .2s, transform .35s var(--ease-spring); }
+.ky-island-toggle { position: relative; display: none; place-items: center; width: 40px; height: 40px; border-radius: 999px; color: #fff; cursor: pointer; transition: background-color .2s, transform .35s var(--ease-spring); }
 .ky-island-toggle:hover { background: rgb(255 255 255 / .1); }
 .ky-island-toggle:active { transform: scale(.9); }
 .ky-island.is-compact .ky-island-toggle, .ky-island.is-open .ky-island-toggle { display: grid; }
+/* The pills stay 40px; an invisible ring brings each hit area to 44px. */
+.ky-island-login::after, .ky-island-cta::after, .ky-island-toggle::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; }
 .ky-island-sheet { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s var(--ease-island); }
 .ky-island.is-open .ky-island-sheet { grid-template-rows: 1fr; }
 .ky-island-sheet-inner { min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding: 0 18px; opacity: 0; transform: translateY(-6px) scale(.98); transform-origin: top center; transition: opacity .25s ease, transform .5s var(--ease-island), padding .5s var(--ease-island); }
-.ky-island.is-open .ky-island-sheet-inner { padding: 6px 18px 18px; opacity: 1; transform: none; transition-delay: .08s; }
+.ky-island.is-open .ky-island-sheet-inner { max-height: calc(100dvh - 76px); padding: 6px 18px 18px; opacity: 1; transform: none; transition-delay: .08s; }
+/* The sheet is ~450px tall. Scroll only where it can overflow (landscape phones), so taller screens never flash a scrollbar while it opens. */
+@media (max-height: 600px) { .ky-island.is-open .ky-island-sheet-inner { overflow-y: auto; overscroll-behavior: contain; } }
 .ky-island-sheet-inner > a { display: flex; align-items: center; min-height: 48px; font-family: var(--font-display); font-size: 22px; font-weight: 700; letter-spacing: -.02em; color: #fff; border-bottom: 1px solid rgb(255 255 255 / .08); }
 .ky-island-sheet-inner > a.ky-island-sub { min-height: 40px; font-family: var(--font-sans); font-size: 15px; font-weight: 500; letter-spacing: 0; color: rgb(255 255 255 / .62); padding-left: 14px; }
 .ky-island-sheet-inner > a[aria-current="page"] { color: var(--color-tape); }

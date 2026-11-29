@@ -21,7 +21,7 @@ test("hero uses the new photo with priority and keeps SEO JSON-LD", () => {
   assert.match(page, /hero-kesif\.webp/);
   assert.match(page, /priority/);
   assert.match(page, /<JsonLd/);
-  assert.match(page, /usta-teklif\.webp/);
+  assert.match(page, /quote-demo-logo\.jpg/);
 });
 
 test("home has FAQ details and trust claims", () => {

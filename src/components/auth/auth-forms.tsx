@@ -6,6 +6,7 @@ import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Button, Input } from "@/components/ui";
 import { emailError, passwordError, type FieldErrors } from "@/lib/validation";
 import { forgotPasswordAction, loginAction, registerAction, resetPasswordAction } from "@/app/actions/auth";
+import { Turnstile } from "./turnstile";
 
 type Result = { ok: boolean; error?: string; fieldErrors?: FieldErrors; next?: string; message?: string };
 type Action = (form: FormData) => Promise<Result>;
@@ -17,6 +18,7 @@ function useSubmit(action: Action) {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
+  const [attempts, setAttempts] = useState(0);
   async function submit(event: FormEvent<HTMLFormElement>, validate: (data: FormData) => FieldErrors) {
     event.preventDefault();
     if (locked.current) return;
@@ -35,9 +37,9 @@ function useSubmit(action: Action) {
       if (result.ok && result.next) { router.replace(result.next); router.refresh(); }
     } catch {
       setMessage("Bir sorun oluştu. Tekrar dene.");
-    } finally { locked.current = false; setPending(false); }
+    } finally { locked.current = false; setPending(false); setAttempts(count => count + 1); }
   }
-  return { submit, pending, fieldErrors, message, success };
+  return { submit, pending, fieldErrors, message, success, attempts };
 }
 
 function Field({ id, label, error, ...props }: React.ComponentProps<typeof Input> & { error?: string }) {
@@ -52,8 +54,8 @@ function SubmitButton({ pending, label, busy }: { pending: boolean; label: strin
   return <Button type="submit" disabled={pending} className="min-h-12 w-full">{pending ? busy : label}</Button>;
 }
 
-function AuthForm({ onSubmit, children, message, success, pending, label, busy }: { onSubmit: (event: FormEvent<HTMLFormElement>) => void; children: ReactNode; message: string; success: boolean; pending: boolean; label: string; busy: string }) {
-  return <form onSubmit={onSubmit} noValidate className="space-y-5">{children}<Feedback message={message} success={success} /><SubmitButton pending={pending} label={label} busy={busy} /></form>;
+function AuthForm({ onSubmit, children, message, success, pending, label, busy, attempts, captcha = true }: { onSubmit: (event: FormEvent<HTMLFormElement>) => void; children: ReactNode; message: string; success: boolean; pending: boolean; label: string; busy: string; attempts: number; captcha?: boolean }) {
+  return <form onSubmit={onSubmit} noValidate className="space-y-5">{children}{captcha && <Turnstile resetKey={attempts} />}<Feedback message={message} success={success} /><SubmitButton pending={pending} label={label} busy={busy} /></form>;
 }
 
 export function LoginForm({ notice, next }: { notice?: string; next?: string }) {
@@ -96,5 +98,5 @@ export function ResetPasswordForm() {
     if (passwordError(String(data.get("password") || ""))) errors.password = passwordError(String(data.get("password") || ""));
     if (data.get("password") !== data.get("confirm")) errors.confirm = "Şifreler eşleşmiyor.";
     return errors;
-  })} {...state} label="Şifreyi Güncelle" busy="Güncelleniyor..."><Field id="password" name="password" label="Yeni şifre" type="password" autoComplete="new-password" error={state.fieldErrors.password} /><Field id="confirm" name="confirm" label="Yeni şifre tekrar" type="password" autoComplete="new-password" error={state.fieldErrors.confirm} /></AuthForm>;
+  })} {...state} captcha={false} label="Şifreyi Güncelle" busy="Güncelleniyor..."><Field id="password" name="password" label="Yeni şifre" type="password" autoComplete="new-password" error={state.fieldErrors.password} /><Field id="confirm" name="confirm" label="Yeni şifre tekrar" type="password" autoComplete="new-password" error={state.fieldErrors.confirm} /></AuthForm>;
 }

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { guides, guideChecks } from "@/lib/marketing/content";
 import { calculators } from "@/lib/marketing/calculators";
 import { formatDateTr, guideMetaTitles, guideDates, guideFaqs, guideGroups, guideLeads, guideMetaDescriptions, guideRelatedSlugs, karMarjiSecondExample, karMarjiSteps, guideTables, guideTradeSlugs, marjGuideSlugs, marjMarkupTable, sourcesFor } from "@/lib/marketing/guides-data";
-import { breadcrumbNode, faqNode, graph, JsonLd, organizationId, siteMetadata, siteOrigin, siteSummary, webPageNode, websiteId } from "@/lib/marketing/seo";
+import { breadcrumbNode, faqNode, graph, JsonLd, ogImageUrl, organizationId, siteMetadata, siteOrigin, siteSummary, webPageNode, websiteId } from "@/lib/marketing/seo";
 import { tradeBySlug } from "@/lib/marketing/trades";
 import { Band, Byline, Callout, Display, EdCrumbs, Eyebrow, FaqList, Photo, Related, SourceList, Summary, Table, body, h2, imageNode, muted, pill, pillOutline, proseLink, type RelatedItem } from "@/lib/marketing/editorial";
 
@@ -33,7 +33,7 @@ export default async function Page({ params }: Props) {
   return <article>
     <JsonLd data={graph(
       webPageNode({ path, name: g.title, description: g.answer }), breadcrumbNode(crumbs),
-      { "@type": "Article", "@id": `${url}#article`, headline: g.title, description: g.answer, datePublished: dates.published, dateModified: dates.modified, inLanguage: "tr-TR", isAccessibleForFree: true, author: { "@id": organizationId }, publisher: { "@id": organizationId }, publishingPrinciples: `${siteOrigin}/yayin-politikasi`, isPartOf: { "@id": websiteId }, mainEntityOfPage: { "@id": `${url}#webpage` }, image: photo ? { "@id": `${url}#photo` } : `${siteOrigin}/api/og?${new URLSearchParams({ title: g.title, description: g.answer })}`, citation: sources.map(s => ({ "@type": "CreativeWork", name: s.label, url: s.url.startsWith("http") ? s.url : `${siteOrigin}${s.url}` })) },
+      { "@type": "Article", "@id": `${url}#article`, headline: g.title, description: g.answer, datePublished: dates.published, dateModified: dates.modified, inLanguage: "tr-TR", isAccessibleForFree: true, author: { "@id": organizationId }, publisher: { "@id": organizationId }, publishingPrinciples: `${siteOrigin}/yayin-politikasi`, isPartOf: { "@id": websiteId }, mainEntityOfPage: { "@id": `${url}#webpage` }, image: photo ? { "@id": `${url}#photo` } : ogImageUrl(g.title, g.answer, `/rehber/${g.slug}`), citation: sources.map(s => ({ "@type": "CreativeWork", name: s.label, url: s.url.startsWith("http") ? s.url : `${siteOrigin}${s.url}` })) },
       ...(photo ? [imageNode(url, "photo", photo.src, photo.alt, photo.caption)] : []),
       ...(faqs ? [faqNode(path, faqs)] : []),
     )} />

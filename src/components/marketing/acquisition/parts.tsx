@@ -4,8 +4,10 @@ import type { ReactNode } from "react";
 import { breadcrumbNode, faqNode, graph, JsonLd, webPageNode } from "@/lib/marketing/seo";
 
 const focus = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
-export const pillPrimary = `inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-[16px] font-semibold text-white no-underline shadow-primary transition-colors duration-150 hover:bg-primary-hover active:scale-[.96] ease-[var(--ease-spring)] duration-300 ${focus}`;
-export const pillSecondary = `inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-6 text-[16px] font-semibold text-ink no-underline shadow-xs transition-colors duration-150 hover:bg-surface-2 active:scale-[.96] ease-[var(--ease-spring)] duration-300 ${focus}`;
+// Tailwind 4 scale utilities set the `scale` property, so it is listed in the transition.
+const press = "transition-[background-color,scale] duration-300 ease-[var(--ease-spring)] active:scale-[.96] motion-reduce:transition-none";
+export const pillPrimary = `inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-6 text-[16px] font-semibold text-white no-underline shadow-primary hover:bg-primary-hover ${press} ${focus}`;
+export const pillSecondary = `inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line-strong bg-surface px-6 text-[16px] font-semibold text-ink no-underline shadow-xs hover:bg-surface-2 ${press} ${focus}`;
 export const textLink = `font-semibold text-primary underline decoration-primary-200 decoration-2 underline-offset-4 hover:decoration-primary ${focus}`;
 export const display = "font-display text-[clamp(2.5rem,1.6rem+4vw,4.5rem)] font-bold leading-[1.02] tracking-display text-ink text-balance";
 export const headline = "font-display text-[clamp(1.875rem,1.3rem+2.2vw,2.875rem)] font-bold leading-[1.12] tracking-display text-ink text-balance";

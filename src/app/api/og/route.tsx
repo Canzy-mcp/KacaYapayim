@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { validOgSignature } from "@/lib/marketing/og-signature";
+import { consumeRateLimit } from "@/lib/security/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -25,9 +27,12 @@ async function photoUri(key: string): Promise<string | null> {
 }
 
 export async function GET(request: Request) {
+  // CDN caches each image for a week, so this only limits cache misses.
+  if (!await consumeRateLimit("public-og", 60, 60)) return new Response(null, { status: 429 });
   const params = new URL(request.url).searchParams;
-  const title = (params.get("title") || "İşinin maliyetini bil. Kârını koru.").slice(0, 100);
-  const description = (params.get("description") || "Ev hizmetleri için usta bul, ustalar için maliyete dayalı teklif hazırla.").slice(0, 160);
+  const signed = validOgSignature(params.get("title") || "", params.get("description") || "", params.get("sig"));
+  const title = (signed && params.get("title") || "İşinin maliyetini bil. Kârını koru.").slice(0, 100);
+  const description = (signed && params.get("description") || "Ev hizmetleri için usta bul, ustalar için maliyete dayalı teklif hazırla.").slice(0, 160);
   const [font, photo] = await Promise.all([readFile(path.join(process.cwd(), "public/fonts/NotoSans-Bold.ttf")), photoUri(params.get("image") ?? "hero")]);
   const titleSize = title.length > 70 ? 46 : title.length > 45 ? 54 : 62;
   return new ImageResponse(

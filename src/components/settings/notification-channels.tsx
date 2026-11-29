@@ -1,4 +1,5 @@
-import { channelsTable, saveChannels } from "@/app/actions/notification-channels";
+import { saveChannels } from "@/app/actions/notification-channels";
+import { channelsTable } from "@/lib/notifications/channels";
 import { requireViewer } from "@/lib/viewer";
 
 export async function NotificationChannels() {

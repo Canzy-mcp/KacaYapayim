@@ -39,7 +39,8 @@ export const secureStorage = {
 };
 
 export const supabase = isConfigured ? createClient<Database>(url!, key!, {
-  auth: { storage: secureStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
+  // PKCE: an e-mail link opened by another app on the same scheme carries only a code, useless without this device's verifier.
+  auth: { storage: secureStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, flowType: "pkce" },
 }) : null;
 
 if (supabase && Platform.OS !== "web") {

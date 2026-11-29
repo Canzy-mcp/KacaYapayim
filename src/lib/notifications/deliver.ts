@@ -38,7 +38,8 @@ async function sendPush(claim: Claim) {
   const copy = NOTICE_COPY[claim.event];
   const res = await fetch("https://exp.host/--/api/v2/push/send", {
     method: "POST",
-    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    // With Expo "enhanced push security" on, only requests carrying EXPO_ACCESS_TOKEN can push to these devices.
+    headers: { Accept: "application/json", "Content-Type": "application/json", ...(process.env.EXPO_ACCESS_TOKEN ? { Authorization: `Bearer ${process.env.EXPO_ACCESS_TOKEN}` } : {}) },
     body: JSON.stringify(claim.tokens.map(to => ({ to, title: copy.title, body: `${claim.title}: ${copy.body}`, sound: "default", data: { requestId: claim.request_id } }))),
     signal: AbortSignal.timeout(8000),
   });

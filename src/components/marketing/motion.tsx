@@ -17,7 +17,7 @@ export function MarketingMotion() {
         entry.target.classList.add("is-revealed");
         observer.unobserve(entry.target);
       }
-    }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+    }, { threshold: 0.01, rootMargin: "0px 0px -8px 0px" }); // tiny threshold: tall bands (~2000px on phones) reveal as soon as they enter
     for (const element of elements) {
       if (element.getBoundingClientRect().top < window.innerHeight) continue;
       element.classList.add("reveal-pending");

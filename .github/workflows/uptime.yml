@@ -1,0 +1,21 @@
+name: Uptime
+# A failed scheduled run e-mails the repository owner: free alerting for /api/health.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check /api/health
+        run: |
+          for attempt in 1 2 3; do
+            body=$(curl -fsS --max-time 20 https://www.kacayapayim.com/api/health) && echo "$body" | grep -q '"status":"ok"' && exit 0
+            sleep 20
+          done
+          echo "::error::https://www.kacayapayim.com/api/health is not ok"
+          exit 1

@@ -77,7 +77,7 @@ export function entryBasketId(businessId: string) {
 
 export type CheckoutFormResult = {
   status?: unknown; paymentStatus?: unknown; paidPrice?: unknown; price?: unknown; currency?: unknown;
-  basketId?: unknown; conversationId?: unknown; paymentId?: unknown; token?: unknown;
+  basketId?: unknown; conversationId?: unknown; paymentId?: unknown; token?: unknown; fraudStatus?: unknown;
 };
 
 function kurus(value: unknown) {
@@ -86,8 +86,9 @@ function kurus(value: unknown) {
 }
 
 // Never trust the redirect: a payment counts only if iyzico itself reports exactly the entry fee.
+// fraudStatus 0 means iyzico is still reviewing and -1 rejected; the signed webhook re-checks after a review.
 export function verifyEntryPayment(result: CheckoutFormResult | null | undefined, token: string, businessId: string) {
-  if (!result || result.status !== "success" || result.paymentStatus !== "SUCCESS" || result.currency !== "TRY" ||
+  if (!result || result.status !== "success" || result.paymentStatus !== "SUCCESS" || String(result.fraudStatus) !== "1" || result.currency !== "TRY" ||
     kurus(result.paidPrice) !== ENTRY_FEE_KURUS || kurus(result.price) !== ENTRY_FEE_KURUS ||
     result.basketId !== entryBasketId(businessId) || result.conversationId !== entryBasketId(businessId) ||
     (result.token !== undefined && result.token !== token)) return null;

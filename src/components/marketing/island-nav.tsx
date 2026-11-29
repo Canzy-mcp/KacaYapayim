@@ -38,7 +38,7 @@ export function IslandNav({ links, group }: { links: readonly NavLink[]; group: 
   }}>
     <div className="ky-island-bar">
       <Link href="/" className="ky-island-brand" aria-label="KaçaYapayım ana sayfa"><BrandLogo size={28} /></Link>
-      <nav aria-label="Ana menü" className="ky-island-links"><div>
+      <nav aria-label="Ana menü" className="ky-island-links" inert={compact || open}><div>
         {links.map(([text, href]) => <Link key={href} href={href} aria-current={current(href)}>{text}</Link>)}
         <MarketingNavGroup group={group} />
       </div></nav>

@@ -9,6 +9,7 @@ import { consumeRateLimit } from "@/lib/security/rate-limit";
 import { recordEvent } from "@/lib/analytics/events";
 import { accountHome, providerSetupPath, requestReturnPath } from "@/lib/account/home";
 import { isPlatformAdmin } from "@/lib/account/platform-admin";
+import { passedTurnstile, turnstileError } from "@/lib/security/turnstile";
 
 type AuthResult = { ok: boolean; error?: string; fieldErrors?: FieldErrors; next?: string; message?: string };
 const setupError = "Supabase bağlantısı henüz yapılandırılmadı.";
@@ -31,6 +32,7 @@ export async function loginAction(form: FormData): Promise<AuthResult> {
   if (!password) fieldErrors.password = "Şifreni gir.";
   if (Object.keys(fieldErrors).length) return { ok: false, fieldErrors };
   if (!isSupabaseConfigured()) return { ok: false, error: setupError };
+  if (!await passedTurnstile(form)) return { ok: false, error: turnstileError };
   const remember = form.get("remember") === "on";
   const cookieStore = await cookies();
   if (remember) cookieStore.delete("ky_session_preference");
@@ -67,6 +69,7 @@ export async function registerAction(form: FormData): Promise<AuthResult> {
   if (password !== confirm) fieldErrors.confirm = "Şifreler eşleşmiyor.";
   if (Object.keys(fieldErrors).length) return { ok: false, fieldErrors };
   if (!isSupabaseConfigured()) return { ok: false, error: setupError };
+  if (!await passedTurnstile(form)) return { ok: false, error: turnstileError };
   const supabase = await createClient();
   const preference = form.get("account") === "provider" ? "provider" : "customer";
   const next = requestReturnPath(form.get("next")) ?? (preference === "provider" ? providerSetupPath : "/talepler");
@@ -86,6 +89,7 @@ export async function forgotPasswordAction(form: FormData): Promise<AuthResult> 
   const email = cleanText(form.get("email"), 254).toLowerCase();
   if (emailError(email)) return { ok: false, fieldErrors: { email: emailError(email) } };
   if (!isSupabaseConfigured()) return { ok: false, error: setupError };
+  if (!await passedTurnstile(form)) return { ok: false, error: turnstileError };
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${await siteOrigin()}/auth/callback?next=/reset-password` });
   // The same response is used for existing and non-existing accounts.

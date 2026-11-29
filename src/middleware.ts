@@ -6,7 +6,7 @@ export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const nonce = btoa(crypto.randomUUID());
   const origin = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin : "";
-  const csp = `default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://www.googletagmanager.com${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self' data:; connect-src 'self' ${origin} ${origin.replace(/^http/,"ws")} https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com; report-uri /api/security/csp-report`;
+  const csp = `default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' 'nonce-${nonce}' 'strict-dynamic' https://www.googletagmanager.com https://challenges.cloudflare.com${process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self' data:; frame-src https://challenges.cloudflare.com; connect-src 'self' ${origin} ${origin.replace(/^http/,"ws")} https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com; report-uri /api/security/csp-report`;
   const forwardedHeaders=new Headers(request.headers);
   forwardedHeaders.set("x-nonce",nonce);
   forwardedHeaders.set("Content-Security-Policy",csp);
